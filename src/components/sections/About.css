@@ -1,13 +1,13 @@
 .about { background: var(--bg); }
 .about-grid {
   display: grid;
-  grid-template-columns: minmax(0, 420px) 1fr;
-  gap: 72px;
+  grid-template-columns: minmax(0, 360px) 1fr;
+  gap: 48px;
   align-items: center;
 }
 .about-photo-wrap {
   position: relative;
-  padding: 24px;
+  padding: 20px;
 }
 .about-photo {
   position: relative;
@@ -57,23 +57,23 @@
 .about-copy { max-width: 640px; }
 .about-hello {
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
   font-weight: 700;
-  letter-spacing: -0.04em;
-  margin-bottom: 24px;
+  letter-spacing: -0.03em;
+  margin-bottom: 20px;
 }
 .about-lead {
-  font-size: 1.08rem;
-  line-height: 1.8;
+  font-size: 0.95rem;
+  line-height: 1.75;
   color: var(--ink);
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 .about-lead strong { color: var(--accent); }
 .about-copy p {
   color: var(--ink-soft);
-  line-height: 1.85;
-  margin-bottom: 16px;
-  font-size: 0.98rem;
+  line-height: 1.75;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
 }
 .about-copy p:last-child { margin-bottom: 0; }
 

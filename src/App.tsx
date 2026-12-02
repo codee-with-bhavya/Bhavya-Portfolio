@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -20,12 +20,24 @@ gsap.registerPlugin(ScrollTrigger)
 
 export default function App() {
   const [loaded, setLoaded] = useState(false)
+  const lenisRef = useRef<Lenis | null>(null)
   const handleDone = useCallback(() => setLoaded(true), [])
+
+  useLayoutEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual'
+    }
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+    window.scrollTo(0, 0)
+  }, [])
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduce) {
       ScrollTrigger.defaults({ markers: false })
+      window.scrollTo(0, 0)
       return
     }
 
@@ -34,6 +46,9 @@ export default function App() {
       smoothWheel: true,
       wheelMultiplier: 1,
     })
+    lenisRef.current = lenis
+    lenis.scrollTo(0, { immediate: true })
+    lenis.stop()
 
     lenis.on('scroll', ScrollTrigger.update)
     const raf = (time: number) => { lenis.raf(time * 1000) }
@@ -57,12 +72,21 @@ export default function App() {
       document.removeEventListener('click', onClick)
       gsap.ticker.remove(raf)
       lenis.destroy()
+      lenisRef.current = null
     }
   }, [])
 
   useEffect(() => {
     if (!loaded) return
-    // refresh after preloader reveals layout
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+    window.scrollTo(0, 0)
+    const lenis = lenisRef.current
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: true })
+      lenis.start()
+    }
     const t = setTimeout(() => ScrollTrigger.refresh(), 100)
     return () => clearTimeout(t)
   }, [loaded])

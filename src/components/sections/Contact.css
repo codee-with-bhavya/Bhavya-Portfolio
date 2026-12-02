@@ -2,17 +2,17 @@
 .contact-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 56px;
+  gap: 40px;
   align-items: start;
 }
 .contact-title {
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5.5vw, 4.5rem);
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
   font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.045em;
-  margin-bottom: 24px;
-  max-width: 600px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 18px;
+  max-width: 560px;
 }
 .u-accent {
   position: relative;
@@ -28,25 +28,26 @@
 }
 .contact-desc {
   color: var(--ink-soft);
-  line-height: 1.8;
+  line-height: 1.7;
+  font-size: 0.92rem;
   max-width: 480px;
-  margin-bottom: 36px;
+  margin-bottom: 28px;
 }
 .contact-meta-label {
   font-family: var(--font-display);
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
   color: var(--muted);
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 .contact-mail {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
 }
 .mail-icon {
   width: 38px; height: 38px; border-radius: 50%;
@@ -60,34 +61,34 @@
 .contact-form {
   background: #fff;
   border: 1px solid rgba(26,22,38,0.06);
-  border-radius: 24px;
-  padding: 36px;
+  border-radius: 20px;
+  padding: 28px;
   box-shadow: var(--shadow);
 }
 .contact-form h3 {
   font-family: var(--font-display);
-  font-size: 1.7rem;
+  font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: -0.03em;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
-.form-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; position: relative; }
+.form-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 22px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; position: relative; }
 .field span:first-child {
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--ink-soft);
 }
 .field input, .field textarea {
   width: 100%;
-  padding: 14px 16px;
-  border-radius: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
   border: 1px solid rgba(26,22,38,0.12);
   background: #fbfaf7;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   transition: border-color .25s, box-shadow .25s;
 }
 .field input:focus, .field textarea:focus {
