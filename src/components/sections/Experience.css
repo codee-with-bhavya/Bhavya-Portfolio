@@ -1,0 +1,39 @@
+.experience {
+  background: #1a1626;
+  color: #f5f1e9;
+  padding-top: 100px;
+}
+.eyebrow-light { color: rgba(245,241,233,0.62); }
+.eyebrow-light::before { background: var(--accent); }
+.exp-title { color: #f5f1e9; }
+.exp-sub { color: rgba(245,241,233,0.68); }
+.exp-head { margin-bottom: 52px; }
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.exp-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(245,241,233,0.1);
+  border-radius: 20px;
+  padding: 28px;
+  transition: transform .25s ease, border-color .25s ease, background .25s ease;
+}
+.exp-card:hover { transform: translateY(-4px); border-color: rgba(194,87,28,0.45); background: rgba(255,255,255,0.06); }
+.exp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.exp-period { font-family: var(--font-display); font-size: 0.68rem; letter-spacing: 0.12em; color: rgba(245,241,233,0.55); font-weight: 600; }
+.exp-tag {
+  font-family: var(--font-display); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.14em;
+  padding: 6px 10px; border-radius: 999px; color: var(--accent); background: rgba(194,87,28,0.14);
+}
+.exp-card h3 { font-family: var(--font-display); font-size: 1.55rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 4px; }
+.exp-role { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(245,241,233,0.5); margin-bottom: 22px; }
+.exp-label { font-family: var(--font-display); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(245,241,233,0.45); margin-bottom: 12px; }
+.exp-list { margin-bottom: 22px; display: grid; gap: 8px; }
+.exp-list li { position: relative; padding-left: 16px; font-size: 0.9rem; color: rgba(245,241,233,0.82); line-height: 1.5; }
+.exp-list li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 6px; height: 1px; background: var(--accent); }
+.exp-tech { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-dark { background: rgba(245,241,233,0.06); color: rgba(245,241,233,0.8); border-color: rgba(245,241,233,0.1); }
+
+@media (max-width: 1020px) { .exp-grid { grid-template-columns: 1fr; max-width: 680px; } }

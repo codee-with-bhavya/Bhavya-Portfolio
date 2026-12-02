@@ -1,0 +1,37 @@
+.soft { background: var(--bg); }
+.soft-head { margin-bottom: 48px; }
+.soft-head .pill-badge { margin-bottom: 20px; }
+.soft-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.soft-card {
+  background: #fff;
+  border: 1px solid rgba(26,22,38,0.06);
+  border-radius: 16px;
+  padding: 28px 22px;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.soft-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.soft-icon {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  display: grid; place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.1rem;
+  margin-bottom: 18px;
+}
+.soft-card h3 {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.soft-card p { color: var(--ink-soft); font-size: 0.88rem; line-height: 1.7; }
+
+@media (max-width: 1000px) { .soft-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 560px) { .soft-grid { grid-template-columns: 1fr; } }
