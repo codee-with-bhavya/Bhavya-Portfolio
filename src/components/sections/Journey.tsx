@@ -17,7 +17,6 @@ const chapters = [
 ]
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 export default function Journey() {
   const root = useRef<HTMLElement>(null)
@@ -33,48 +32,67 @@ export default function Journey() {
 
     mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', () => {
       const cards = gsap.utils.toArray<HTMLElement>('.journey-card')
+      const wires = gsap.utils.toArray<SVGSVGElement>('.jc-wire')
       const total = cards.length
       const state = { p: 0 }
+      let lastActive = -1
+
+      const RADIUS = 215
+      const STEP_DEG = 52
 
       const render = (progress: number) => {
         const activeIndex = clamp(Math.round(progress), 0, total - 1)
-        setActive((prev) => (prev === activeIndex ? prev : activeIndex))
+        if (activeIndex !== lastActive) {
+          lastActive = activeIndex
+          setActive(activeIndex)
+        }
 
         cards.forEach((card, i) => {
           const offset = i - progress
           const abs = Math.abs(offset)
-          const dir = offset < 0 ? -1 : 1
-          const t = clamp(abs, 0, 1)
+
+          const angleDeg = offset * STEP_DEG
+          const rad = (angleDeg * Math.PI) / 180
+          const y = Math.sin(rad) * RADIUS
+          const z = Math.cos(rad) * RADIUS
+          const rotateX = -angleDeg
+          const scale = 1 - Math.min(abs, 1.35) * 0.08
+
+          let opacity: number
+          if (abs <= 1) {
+            opacity = 1 - 0.08 * abs
+          } else {
+            const tFade = clamp((abs - 1) / (1.35 - 1), 0, 1)
+            opacity = 0.92 * (1 - tFade)
+          }
 
           const visible = abs <= 1.35
-          const y = lerp(0, 150 * dir, t)
-          const z = lerp(145, 35, t)
-          const rotateX = lerp(0, -40 * dir, t)
-          const scale = lerp(1, 0.9, t)
-          const opacity = !visible ? 0 : lerp(1, 0.88, clamp(abs, 0, 1.2))
+          const background =
+            abs < 0.15
+              ? '#ffffff'
+              : offset < 0
+                ? 'linear-gradient(180deg, #efeee9 0%, #f7f6f2 100%)'
+                : 'linear-gradient(180deg, #d7d5ce 0%, #eae8e2 100%)'
+          const shadowAlpha = abs < 0.15 ? 0.14 : 0.1
+          const shadowBlur = abs < 0.15 ? 54 : 30
+          const shadowY = abs < 0.15 ? 26 : 14
 
           gsap.set(card, {
-            xPercent: -50,
+            xPercent: -52,
             yPercent: -50,
             y,
             z,
             rotateX,
             scale,
             opacity,
+            background,
+            boxShadow: `0 ${shadowY}px ${shadowBlur}px -12px rgba(0, 0, 0, ${shadowAlpha})`,
             visibility: visible ? 'visible' : 'hidden',
-            zIndex: Math.round(100 - abs * 10),
             pointerEvents: abs < 0.5 ? 'auto' : 'none',
           })
 
-          if (abs < 0.5) {
-            card.style.background = '#ffffff'
-            card.style.boxShadow = '0 28px 60px -16px rgba(0, 0, 0, 0.14)'
-          } else if (offset < 0) {
-            card.style.background = '#f3f2ee'
-            card.style.boxShadow = '0 14px 32px -12px rgba(0, 0, 0, 0.10)'
-          } else {
-            card.style.background = '#eceae4'
-            card.style.boxShadow = '0 14px 32px -12px rgba(0, 0, 0, 0.10)'
+          if (wires[i]) {
+            gsap.set(wires[i], { rotation: progress * 28 })
           }
         })
       }
@@ -82,22 +100,33 @@ export default function Journey() {
       render(0)
 
       gsap.from('.journey-intro > *', {
-        autoAlpha: 0, y: 20, stagger: 0.08, duration: 0.6, ease: 'power3.out',
-        scrollTrigger: { trigger: root.current, start: 'top 80%' }
+        autoAlpha: 0,
+        y: 20,
+        stagger: 0.08,
+        duration: 0.6,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: root.current, start: 'top 80%' },
       })
 
       gsap.to(state, {
         p: total - 1,
         ease: 'none',
+        onUpdate: () => render(state.p),
         scrollTrigger: {
           trigger: pinRef.current,
           start: 'top top',
           end: `+=${(total - 1) * 600}`,
           pin: true,
-          scrub: 0.7,
+          anticipatePin: 1,
+          scrub: 0.6,
           invalidateOnRefresh: true,
-          onUpdate: (self) => render(self.progress * (total - 1)),
-        }
+          snap: {
+            snapTo: 1 / (total - 1),
+            duration: { min: 0.2, max: 0.5 },
+            delay: 0.1,
+            ease: 'power2.inOut',
+          },
+        },
       })
     })
 
@@ -118,13 +147,52 @@ export default function Journey() {
             </div>
 
             <div className="journey-stage" aria-label="Journey chapters">
-              <div className="journey-drum" aria-hidden="true" />
               <div className="journey-viewport">
-                {chapters.map((c) => (
-                  <article className="journey-card" key={c.n}>
+                <div className="jd-drum-core" aria-hidden="true">
+                  <svg
+                    className="jd-drum-svg"
+                    viewBox="0 0 540 420"
+                    fill="none"
+                    xmlns="http://w3.org"
+                  >
+                    <defs>
+                      <linearGradient id="drumWallGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#e5e3dc" />
+                        <stop offset="32%" stopColor="#d2cfc6" />
+                        <stop offset="68%" stopColor="#c4c1b7" />
+                        <stop offset="100%" stopColor="#dedcd4" />
+                      </linearGradient>
+                      <linearGradient id="drumInnerShadow" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stopColor="#bcb9af" />
+                        <stop offset="100%" stopColor="#e2e0d8" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M 468 18 C 520 18, 536 105, 536 210 C 536 315, 520 402, 468 402 L 420 402 C 472 402, 488 315, 488 210 C 488 105, 472 18, 420 18 Z"
+                      fill="url(#drumWallGrad)"
+                      stroke="#d5d2c8"
+                      strokeWidth="1"
+                    />
+                    <path
+                      d="M 54 22 L 456 22 C 492 22, 504 106, 504 210 C 504 314, 492 398, 456 398 L 54 398 C 32 398, 24 314, 24 210 C 24 106, 32 22, 54 22 Z"
+                      fill="url(#drumInnerShadow)"
+                      opacity="0.72"
+                    />
+                  </svg>
+                </div>
+
+                {chapters.map((c, i) => (
+                  <article
+                    className="journey-card"
+                    key={c.n}
+                    aria-label={`Chapter ${c.n} of ${c.total}: ${c.title}`}
+                    aria-current={i === active ? 'true' : undefined}
+                  >
                     <div className="jc-top">
                       <div className="jc-left">
-                        <div className="jc-count">{c.n} <span>/ {c.total}</span></div>
+                        <div className="jc-count">
+                          {c.n} <span>/ {c.total}</span>
+                        </div>
                         <div className="jc-chapter">CHAPTER {c.n}</div>
                       </div>
                       <div className="jc-cat">{c.cat}</div>
@@ -134,7 +202,11 @@ export default function Journey() {
                         <h3>{c.title}</h3>
                         <p>{c.desc}</p>
                         <div className="jc-tags">
-                          {c.tags.map(t => <span className="jc-pill" key={t}>{t}</span>)}
+                          {c.tags.map((t) => (
+                            <span className="jc-pill" key={t}>
+                              {t}
+                            </span>
+                          ))}
                         </div>
                       </div>
                       <div className="jc-accent" aria-hidden="true">
@@ -152,7 +224,9 @@ export default function Journey() {
             </div>
 
             <aside className="journey-progress" aria-hidden="true">
-              <div className="jp-count">{activeChapter.n} <span>/ {activeChapter.total}</span></div>
+              <div className="jp-count">
+                {activeChapter.n} <span>/ {activeChapter.total}</span>
+              </div>
               <div className="jp-label">JOURNEY</div>
             </aside>
           </div>
