@@ -6,7 +6,7 @@ import Preloader from './components/layout/Preloader'
 import Nav from './components/layout/Nav'
 import Hero from './components/sections/Hero'
 import About from './components/sections/About'
-import Skills from './components/sections/Skills'
+import SkillsDeck from './components/sections/SkillsDeck'
 import Process from './components/sections/Process'
 import Projects from './components/sections/Projects'
 import Experience from './components/sections/Experience'
@@ -74,7 +74,7 @@ export default function App() {
       <main>
         <Hero ready={loaded} />
         <About />
-        <Skills />
+        <SkillsDeck />
         <Process />
         <Projects />
         <Experience />
