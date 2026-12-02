@@ -48,7 +48,11 @@ export default function Projects() {
                 </div>
                 <div className="project-actions">
                   <a className="btn btn-primary btn-sm" href={p.code} target="_blank" rel="noreferrer">Code</a>
-                  <a className="project-live" href={p.live} target="_blank" rel="noreferrer">Live Demo <span aria-hidden>↗</span></a>
+                  {p.live ? (
+                    <a className="project-live" href={p.live} target="_blank" rel="noreferrer">Live Demo <span aria-hidden>↗</span></a>
+                  ) : (
+                    <span className="project-live is-disabled" aria-disabled="true">Live Demo <span aria-hidden>↗</span></span>
+                  )}
                 </div>
               </div>
             </article>
