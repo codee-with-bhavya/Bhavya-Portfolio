@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useRef } from 'react'
 import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './Experience.css'
 
-gsap.registerPlugin(ScrollTrigger)
+gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const items = [
   {
@@ -25,29 +26,44 @@ const items = [
 
 export default function Experience() {
   const root = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) return
-    const ctx = gsap.context(() => {
+
+  useGSAP(() => {
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.from('.exp-head > *', {
         scrollTrigger: { trigger: root.current, start: 'top 78%' },
         autoAlpha: 0, y: 24, stagger: 0.1, duration: 0.7, ease: 'power3.out'
       })
       gsap.from('.exp-card', {
         scrollTrigger: { trigger: '.exp-grid', start: 'top 80%' },
-        autoAlpha: 0, y: 34, stagger: 0.12, duration: 0.7, ease: 'power3.out'
+        autoAlpha: 0, y: 30, stagger: 0.1, duration: 0.65, ease: 'power3.out'
       })
-    }, root)
-    return () => ctx.revert()
-  }, [])
+      gsap.to('.exp-wave-path', {
+        xPercent: -8,
+        ease: 'none',
+        scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'top 20%', scrub: true }
+      })
+    })
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      gsap.set('.exp-head > *, .exp-card', { autoAlpha: 1, clearProps: 'transform' })
+    })
+    return () => mm.revert()
+  }, { scope: root })
 
   return (
     <section className="section experience" id="experience" ref={root}>
+      <div className="exp-wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 40" preserveAspectRatio="none">
+          <g className="exp-wave-path">
+            <path d="M-80,20 C120,38 260,2 440,20 C620,38 760,2 940,20 C1120,38 1260,2 1440,20 C1620,38 1760,2 1940,20" fill="none" stroke="#1a1626" strokeWidth="2.5" strokeLinecap="round" />
+          </g>
+        </svg>
+      </div>
       <div className="wrap">
         <div className="exp-head">
-          <div className="eyebrow eyebrow-light">Career Path</div>
-          <h2 className="section-title exp-title">WORK EXPERIENCE</h2>
-          <p className="section-sub exp-sub">Hands-on experience through personal development, freelance work, and continuous creative practice.</p>
+          <div className="eyebrow">Career Path</div>
+          <h2 className="section-title">WORK EXPERIENCE</h2>
+          <p className="section-sub">Hands-on experience through personal development, freelance work, and continuous creative practice.</p>
         </div>
         <div className="exp-grid">
           {items.map(it => (
@@ -64,7 +80,7 @@ export default function Experience() {
               </ul>
               <div className="exp-label">Technologies</div>
               <div className="exp-tech">
-                {it.tech.map(t => <span className="chip chip-dark" key={t}>{t}</span>)}
+                {it.tech.map(t => <span className="chip" key={t}>{t}</span>)}
               </div>
             </article>
           ))}
