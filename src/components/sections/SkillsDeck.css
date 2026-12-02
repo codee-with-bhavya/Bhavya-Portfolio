@@ -189,6 +189,14 @@
   min-height: 96px;
 }
 
+@media (min-width: 901px) {
+  #skills .skills-head { margin-bottom: 1rem; }
+  #skills .skills-readout { margin-top: 1.25rem; min-height: 72px; }
+  #skills .skill-icon { width: 40px; height: 40px; }
+  #skills .skill-icon svg { width: 20px; height: 20px; }
+  #skills .skill-name { font-size: 0.74rem; }
+}
+
 .skills-readout-inner { will-change: transform, opacity; }
 
 .skills-readout-eyebrow {

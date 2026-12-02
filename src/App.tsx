@@ -64,7 +64,8 @@ export default function App() {
       const el = document.querySelector(href)
       if (!el) return
       e.preventDefault()
-      lenis.scrollTo(el as HTMLElement, { offset: -80 })
+      const navH = (document.querySelector('.nav') as HTMLElement | null)?.getBoundingClientRect().height ?? 76
+      lenis.scrollTo(el as HTMLElement, { offset: -navH })
     }
     document.addEventListener('click', onClick)
 

@@ -1,5 +1,13 @@
 .projects { background: var(--bg); padding-bottom: 5.5rem; }
 .projects-head { margin-bottom: 36px; }
+@media (min-width: 901px) {
+  #projects .projects-head { margin-bottom: 24px; }
+  #projects .project-shot { aspect-ratio: 16 / 10; }
+  #projects .project-body { padding: 16px 18px; }
+  #projects .project-body p { margin-bottom: 10px; font-size: 0.84rem; line-height: 1.55; }
+  #projects .project-tech { margin-bottom: 12px; }
+  #projects .projects-grid { gap: 16px; }
+}
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -33,6 +33,12 @@
   max-width: 480px;
   margin-bottom: 28px;
 }
+@media (min-width: 901px) {
+  #contact .contact-desc { margin-bottom: 20px; }
+  #contact .contact-form { padding: 24px; }
+  #contact .field textarea { min-height: 96px; }
+  #contact .contact-grid { gap: 32px; }
+}
 .contact-meta-label {
   font-family: var(--font-display);
   font-size: 0.62rem;

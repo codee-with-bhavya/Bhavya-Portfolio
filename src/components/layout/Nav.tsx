@@ -54,21 +54,57 @@ export default function Nav({ ready }: { ready: boolean }) {
     return () => obs.disconnect()
   }, [])
 
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault()
+    e.stopPropagation()
+
+    if (href === '#home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+
+    const target = document.querySelector(href)
+    if (!target) return
+
+    // Aim directly at the inner container/eyebrow so huge section padding-top is skipped
+    const inner = target.querySelector('.skills-container, .wrap, .container') || target
+    const navHeight = nav.current?.offsetHeight ?? 68
+    const targetTop = inner.getBoundingClientRect().top + window.scrollY - navHeight - 24
+
+    window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' })
+  }
+
   return (
     <nav className={`nav hero-reveal ${scrolled ? 'nav-scrolled' : ''}`} ref={nav}>
       <div className="nav-inner">
-        <a className="nav-logo" href="#home" aria-label="Bhavya home">
+        <a
+          className="nav-logo"
+          href="#home"
+          aria-label="Bhavya home"
+          onClick={(e) => handleNavClick(e, '#home')}
+        >
           BHAVYA<span className="dot">.</span>
         </a>
         <div className="nav-links">
           {links.map(l => (
-            <a key={l.href} href={l.href} className={`nav-link ${active === l.href ? 'active' : ''}`}>
+            <a
+              key={l.href}
+              href={l.href}
+              className={`nav-link ${active === l.href ? 'active' : ''}`}
+              onClick={(e) => handleNavClick(e, l.href)}
+            >
               <span className="nav-dot" />
               {l.label}
             </a>
           ))}
         </div>
-        <a className="nav-hire" href="#contact">Hire Me</a>
+        <a
+          className="nav-hire"
+          href="#contact"
+          onClick={(e) => handleNavClick(e, '#contact')}
+        >
+          Hire Me
+        </a>
       </div>
     </nav>
   )
