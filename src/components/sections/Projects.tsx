@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { projects } from '@/data/projectsData'
@@ -8,6 +8,9 @@ gsap.registerPlugin(ScrollTrigger)
 
 export default function Projects() {
   const root = useRef<HTMLElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(0)
+
   useLayoutEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduce) return
@@ -24,6 +27,33 @@ export default function Projects() {
     return () => ctx.revert()
   }, [])
 
+  const handleScroll = () => {
+    const el = trackRef.current
+    if (!el) return
+    const cards = Array.from(el.querySelectorAll<HTMLElement>('.project-card'))
+    if (!cards.length) return
+    const center = el.scrollLeft + el.clientWidth / 2
+    let closest = 0
+    let minDist = Infinity
+    cards.forEach((card, i) => {
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2
+      const dist = Math.abs(center - cardCenter)
+      if (dist < minDist) {
+        minDist = dist
+        closest = i
+      }
+    })
+    setActive(closest)
+  }
+
+  const scrollToCard = (index: number) => {
+    const el = trackRef.current
+    if (!el) return
+    const card = el.querySelectorAll<HTMLElement>('.project-card')[index]
+    if (!card) return
+    el.scrollTo({ left: card.offsetLeft - (el.clientWidth - card.offsetWidth) / 2, behavior: 'smooth' })
+  }
+
   return (
     <section className="section projects" id="projects" ref={root}>
       <div className="wrap">
@@ -32,7 +62,7 @@ export default function Projects() {
           <h2 className="section-title">Work that speaks for itself</h2>
           <p className="section-sub">A focused selection of work built around clear interfaces, thoughtful interaction, and practical digital experiences.</p>
         </div>
-        <div className="projects-grid">
+        <div className="projects-grid" ref={trackRef} onScroll={handleScroll}>
           {projects.map(p => (
             <article className="project-card" key={p.n}>
               <div className="project-shot">
@@ -56,6 +86,17 @@ export default function Projects() {
                 </div>
               </div>
             </article>
+          ))}
+        </div>
+        <div className="projects-dots" aria-hidden>
+          {projects.map((p, i) => (
+            <button
+              key={p.n}
+              type="button"
+              className={`projects-dot ${i === active ? 'is-active' : ''}`}
+              onClick={() => scrollToCard(i)}
+              tabIndex={-1}
+            />
           ))}
         </div>
       </div>

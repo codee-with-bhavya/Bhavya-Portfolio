@@ -17,17 +17,20 @@ const chapters = [
 ]
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
+const wrapIndex = (v: number, total: number) => ((v % total) + total) % total
 
 export default function Journey() {
   const root = useRef<HTMLElement>(null)
   const pinRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
 
   useGSAP(() => {
     const mm = gsap.matchMedia()
 
-    mm.add('(prefers-reduced-motion: reduce), (max-width: 767px)', () => {
+    mm.add('(prefers-reduced-motion: reduce)', () => {
       gsap.set('.journey-intro > *, .journey-card, .journey-progress', { clearProps: 'all' })
+      setActive(0)
     })
 
     mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', () => {
@@ -130,6 +133,157 @@ export default function Journey() {
       })
     })
 
+    mm.add('(prefers-reduced-motion: no-preference) and (max-width: 767px)', () => {
+      const cards = gsap.utils.toArray<HTMLElement>('.journey-card')
+      const wires = gsap.utils.toArray<SVGSVGElement>('.jc-wire')
+      const total = cards.length
+      const state = { p: 0 }
+      let lastActive = -1
+      let autoTween: gsap.core.Tween | null = null
+      let resumeTimer: number | undefined
+
+      const RADIUS = 150
+      const STEP_DEG = 42
+
+      const render = (progress: number) => {
+        const normalized = wrapIndex(progress, total)
+        const activeIndex = Math.round(normalized) % total
+        if (activeIndex !== lastActive) {
+          lastActive = activeIndex
+          setActive(activeIndex)
+        }
+
+        cards.forEach((card, i) => {
+          let offset = i - normalized
+          if (offset > total / 2) offset -= total
+          if (offset < -total / 2) offset += total
+          const abs = Math.abs(offset)
+          const angleDeg = offset * STEP_DEG
+          const rad = (angleDeg * Math.PI) / 180
+          const y = Math.sin(rad) * RADIUS
+          const z = Math.cos(rad) * RADIUS
+          const rotateX = -angleDeg
+          const scale = 1 - Math.min(abs, 2) * 0.08
+          const visible = abs <= 2.2
+          let opacity = 0
+          if (abs <= 1) opacity = 1 - abs * 0.12
+          else if (abs <= 2.2) opacity = 0.72 * (1 - (abs - 1) / 1.2)
+          const activeLook = abs < 0.2
+
+          gsap.set(card, {
+            xPercent: -50,
+            yPercent: -50,
+            y,
+            z,
+            rotateX,
+            scale,
+            opacity,
+            background: activeLook ? '#ffffff' : 'linear-gradient(180deg, #efeee9 0%, #f7f6f2 100%)',
+            boxShadow: activeLook
+              ? '0 18px 36px -14px rgba(0,0,0,0.16)'
+              : '0 10px 24px -14px rgba(0,0,0,0.12)',
+            visibility: visible ? 'visible' : 'hidden',
+            pointerEvents: abs < 0.55 ? 'auto' : 'none',
+            zIndex: Math.round(100 - abs * 10),
+          })
+
+          if (wires[i]) gsap.set(wires[i], { rotation: progress * 18 })
+        })
+      }
+
+      const stopAuto = () => {
+        if (autoTween) {
+          autoTween.kill()
+          autoTween = null
+        }
+      }
+
+      const startAuto = () => {
+        stopAuto()
+        autoTween = gsap.to(state, {
+          p: `+=${total}`,
+          duration: total * 3.2,
+          ease: 'none',
+          repeat: -1,
+          onUpdate: () => render(state.p),
+        })
+      }
+
+      const scheduleResume = () => {
+        window.clearTimeout(resumeTimer)
+        resumeTimer = window.setTimeout(startAuto, 1800)
+      }
+
+      render(0)
+      startAuto()
+
+      const stage = stageRef.current
+      let startX = 0
+      let startP = 0
+      let dragging = false
+
+      const onPointerDown = (e: PointerEvent) => {
+        dragging = true
+        startX = e.clientX
+        startP = state.p
+        stopAuto()
+        window.clearTimeout(resumeTimer)
+        stage?.setPointerCapture(e.pointerId)
+      }
+      const onPointerMove = (e: PointerEvent) => {
+        if (!dragging) return
+        const dx = e.clientX - startX
+        state.p = startP - dx / 140
+        render(state.p)
+      }
+      const onPointerUp = (e: PointerEvent) => {
+        if (!dragging) return
+        dragging = false
+        const dx = e.clientX - startX
+        if (Math.abs(dx) < 8) {
+          const target = (e.target as HTMLElement).closest<HTMLElement>('.journey-card')
+          if (target) {
+            const idx = cards.indexOf(target)
+            if (idx >= 0) {
+              const current = wrapIndex(state.p, total)
+              let delta = idx - current
+              if (delta > total / 2) delta -= total
+              if (delta < -total / 2) delta += total
+              gsap.to(state, { p: state.p + delta, duration: 0.5, ease: 'power2.out', onUpdate: () => render(state.p) })
+            }
+          }
+        } else {
+          const snapped = Math.round(state.p)
+          gsap.to(state, { p: snapped, duration: 0.45, ease: 'power2.out', onUpdate: () => render(state.p) })
+        }
+        scheduleResume()
+        if (stage?.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId)
+      }
+
+      stage?.addEventListener('pointerdown', onPointerDown)
+      stage?.addEventListener('pointermove', onPointerMove)
+      stage?.addEventListener('pointerup', onPointerUp)
+      stage?.addEventListener('pointercancel', onPointerUp)
+
+      gsap.from('.journey-intro > *', {
+        autoAlpha: 0,
+        y: 20,
+        stagger: 0.08,
+        duration: 0.6,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: root.current, start: 'top 82%' },
+      })
+
+      return () => {
+        stopAuto()
+        window.clearTimeout(resumeTimer)
+        stage?.removeEventListener('pointerdown', onPointerDown)
+        stage?.removeEventListener('pointermove', onPointerMove)
+        stage?.removeEventListener('pointerup', onPointerUp)
+        stage?.removeEventListener('pointercancel', onPointerUp)
+      }
+    })
+
     return () => mm.revert()
   }, { scope: root })
 
@@ -146,14 +300,14 @@ export default function Journey() {
               <p className="section-sub">Seven chapters that shape how I think, build, and create.</p>
             </div>
 
-            <div className="journey-stage" aria-label="Journey chapters">
+            <div className="journey-stage" aria-label="Journey chapters" ref={stageRef}>
               <div className="journey-viewport">
                 <div className="jd-drum-core" aria-hidden="true">
                   <svg
                     className="jd-drum-svg"
                     viewBox="0 0 540 420"
                     fill="none"
-                    xmlns="http://w3.org"
+                    xmlns="http://www.w3.org/2000/svg"
                   >
                     <defs>
                       <linearGradient id="drumWallGrad" x1="0" y1="0" x2="0" y2="1">

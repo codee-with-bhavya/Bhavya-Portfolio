@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -26,6 +26,8 @@ const items = [
 
 export default function Experience() {
   const root = useRef<HTMLElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(0)
 
   useGSAP(() => {
     const mm = gsap.matchMedia()
@@ -50,6 +52,24 @@ export default function Experience() {
     return () => mm.revert()
   }, { scope: root })
 
+  const handleScroll = () => {
+    const el = trackRef.current
+    if (!el) return
+    const cards = Array.from(el.querySelectorAll<HTMLElement>('.exp-card'))
+    if (!cards.length) return
+    const center = el.scrollLeft + el.clientWidth / 2
+    let closest = 0
+    let minDist = Infinity
+    cards.forEach((card, i) => {
+      const dist = Math.abs(center - (card.offsetLeft + card.offsetWidth / 2))
+      if (dist < minDist) {
+        minDist = dist
+        closest = i
+      }
+    })
+    setActive(closest)
+  }
+
   return (
     <section className="section experience" id="experience" ref={root}>
       <div className="exp-wave" aria-hidden="true">
@@ -65,7 +85,7 @@ export default function Experience() {
           <h2 className="section-title">WORK EXPERIENCE</h2>
           <p className="section-sub">Hands-on experience through personal development, freelance work, and continuous creative practice.</p>
         </div>
-        <div className="exp-grid">
+        <div className="exp-grid" ref={trackRef} onScroll={handleScroll}>
           {items.map(it => (
             <article className="exp-card" key={it.title}>
               <div className="exp-top">
@@ -84,6 +104,14 @@ export default function Experience() {
               </div>
             </article>
           ))}
+        </div>
+        <div className="exp-indicator" aria-hidden>
+          <span className="exp-indicator-text">{String(active + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span>
+          <div className="exp-indicator-dots">
+            {items.map((it, i) => (
+              <span key={it.title} className={`exp-indicator-dot ${i === active ? 'is-active' : ''}`} />
+            ))}
+          </div>
         </div>
       </div>
     </section>

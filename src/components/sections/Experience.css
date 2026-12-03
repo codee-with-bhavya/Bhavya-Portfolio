@@ -52,4 +52,54 @@
 .exp-tech { display: flex; flex-wrap: wrap; gap: 8px; }
 .exp-tech .chip { background: #f2f0ea; color: #333; border-color: #e4e2dc; }
 
+.exp-indicator { display: none; }
+
 @media (max-width: 1020px) { .exp-grid { grid-template-columns: 1fr; max-width: 680px; } }
+
+@media (max-width: 768px) {
+  .exp-grid {
+    display: flex;
+    grid-template-columns: none;
+    max-width: none;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    gap: 16px;
+    padding: 4px 4px 12px;
+    margin: 0 -4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .exp-grid::-webkit-scrollbar { display: none; }
+  .exp-card {
+    flex: 0 0 84vw;
+    max-width: 84vw;
+    scroll-snap-align: center;
+  }
+  .exp-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .exp-indicator-text {
+    font-family: var(--font-display);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #6a665f;
+  }
+  .exp-indicator-dots { display: flex; gap: 6px; }
+  .exp-indicator-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(20, 20, 20, 0.18);
+    transition: transform .25s ease, background .25s ease;
+  }
+  .exp-indicator-dot.is-active {
+    background: var(--accent);
+    transform: scale(1.3);
+  }
+}

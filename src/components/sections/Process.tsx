@@ -18,18 +18,16 @@ export default function Process() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const dots = gsap.utils.toArray<HTMLElement>('.process-dot')
+      const lineDots = gsap.utils.toArray<HTMLElement>('.process-dot')
+      const stepDots = gsap.utils.toArray<HTMLElement>('.step-dot')
       const fill = root.current?.querySelector<HTMLElement>('.process-line-fill')
 
       if (reduce) {
-        gsap.set(dots, { autoAlpha: 1, scale: 1 })
-        if (fill) gsap.set(fill, { scaleX: 1 })
+        gsap.set([...lineDots, ...stepDots], { autoAlpha: 1, scale: 1 })
+        if (fill) gsap.set(fill, { scaleX: 1, scaleY: 1 })
         gsap.set('.process-head > *, .process-step', { autoAlpha: 1, y: 0, clearProps: 'transform' })
         return
       }
-
-      gsap.set(dots, { autoAlpha: 0, scale: 0 })
-      if (fill) gsap.set(fill, { scaleX: 0, transformOrigin: 'left center' })
 
       gsap.from('.process-head > *', {
         scrollTrigger: { trigger: root.current, start: 'top 78%' },
@@ -49,36 +47,58 @@ export default function Process() {
         ease: 'power3.out',
       })
 
-      const lineTrack = root.current?.querySelector<HTMLElement>('.process-line')
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: lineTrack ?? root.current,
-          start: 'top 85%',
-          end: 'top 40%',
-          scrub: 0.5,
-        },
+      const mm = gsap.matchMedia()
+
+      mm.add('(max-width: 768px)', () => {
+        gsap.set(stepDots, { autoAlpha: 0, scale: 0 })
+        gsap.set(lineDots, { autoAlpha: 0, scale: 0 })
+        if (fill) gsap.set(fill, { scaleX: 1, scaleY: 0, transformOrigin: 'top center' })
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: '.process-grid',
+            start: 'top 75%',
+            end: 'bottom 70%',
+            scrub: 0.5,
+          },
+        })
+
+        if (fill) {
+          tl.to(fill, { scaleY: 1, duration: 1, ease: 'none' }, 0)
+        }
+
+        const positions = [0, 0.333, 0.666, 0.95]
+        stepDots.forEach((dot, i) => {
+          tl.to(dot, { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, positions[i] ?? 0)
+        })
       })
 
-      if (fill) {
-        tl.to(fill, {
-          scaleX: 1,
-          duration: 1,
-          ease: 'none',
-        }, 0)
-      }
+      mm.add('(min-width: 769px)', () => {
+        gsap.set(lineDots, { autoAlpha: 0, scale: 0 })
+        gsap.set(stepDots, { autoAlpha: 1, scale: 1, clearProps: 'opacity,visibility,transform' })
+        if (fill) gsap.set(fill, { scaleX: 0, scaleY: 1, transformOrigin: 'left center' })
 
-      if (dots[0]) {
-        tl.to(dots[0], { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, 0)
-      }
-      if (dots[1]) {
-        tl.to(dots[1], { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, 0.333)
-      }
-      if (dots[2]) {
-        tl.to(dots[2], { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, 0.666)
-      }
-      if (dots[3]) {
-        tl.to(dots[3], { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, 0.95)
-      }
+        const lineTrack = root.current?.querySelector<HTMLElement>('.process-line')
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: lineTrack ?? root.current,
+            start: 'top 85%',
+            end: 'top 40%',
+            scrub: 0.5,
+          },
+        })
+
+        if (fill) {
+          tl.to(fill, { scaleX: 1, duration: 1, ease: 'none' }, 0)
+        }
+
+        const positions = [0, 0.333, 0.666, 0.95]
+        lineDots.forEach((dot, i) => {
+          tl.to(dot, { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, positions[i] ?? 0)
+        })
+      })
+
+      return () => mm.revert()
     }, root)
 
     return () => ctx.revert()
@@ -101,12 +121,13 @@ export default function Process() {
               <span
                 key={s.n}
                 className="process-dot"
-                style={{ left: `${(i / (steps.length - 1)) * 100}%` }}
+                style={{ '--dot-pos': `${(i / (steps.length - 1)) * 100}%` } as React.CSSProperties}
               />
             ))}
           </div>
           {steps.map((s) => (
             <article className="process-step" key={s.n}>
+              <span className="step-dot" aria-hidden />
               <div className="step-num">STAGE {s.n}</div>
               <h3>{s.title}</h3>
               <p>{s.desc}</p>
