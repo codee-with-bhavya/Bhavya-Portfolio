@@ -48,7 +48,7 @@ export default function Contact() {
           <div className="form-row">
             <label className="field">
               <span>First name</span>
-              <input defaultValue="Bhavya" name="firstName" autoComplete="given-name" />
+              <input placeholder="Your first name" name="firstName" autoComplete="given-name" />
             </label>
             <label className="field">
               <span>Last name</span>

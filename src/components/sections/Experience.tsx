@@ -8,17 +8,17 @@ gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const items = [
   {
-    period: '2024 - PRESENT', tag: 'PERSONAL', title: 'Personal Projects', role: 'Independent Builder',
+    period: '2026 - PRESENT', tag: 'PERSONAL', title: 'Personal Projects', role: 'Independent Builder',
     skills: ['Full Stack Development', 'Local LLM Tooling', 'Backend Systems', 'UI/UX Design'],
     tech: ['Python', 'FastAPI', 'JavaScript', 'React', 'Git / GitHub'],
   },
   {
-    period: '2025 - PRESENT', tag: 'FREELANCE', title: 'Freelance Developer', role: 'Independent',
+    period: '2026 - PRESENT', tag: 'FREELANCE', title: 'Freelance Developer', role: 'Independent',
     skills: ['Web Development', 'AI/LLM Integration', 'Performance Tuning', 'Bug Fixing'],
     tech: ['Python', 'FastAPI', 'JavaScript', 'React'],
   },
   {
-    period: '2024 - PRESENT', tag: 'EDUCATION', title: 'CS Student', role: 'J.C. Bose University of Science and Technology',
+    period: '2026 - PRESENT', tag: 'EDUCATION', title: 'CS Student', role: 'J.C. Bose University of Science and Technology',
     skills: ['Data Structures & Algorithms', 'Software Development', 'Problem Solving', 'Team Collaboration'],
     tech: ['C / C++', 'Python', 'SQL', 'Git'],
   },

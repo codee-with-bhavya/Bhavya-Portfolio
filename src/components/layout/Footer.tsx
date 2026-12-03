@@ -8,7 +8,7 @@ export default function Footer() {
           <span className="footer-mark" aria-hidden>B</span>
           <div>
             <div className="footer-name">BHAVYA<span className="dot">.</span></div>
-            <div className="footer-role">SOFTWARE DEVELOPER</div>
+            <div className="footer-role">WEB DEVELOPER</div>
           </div>
         </div>
 
