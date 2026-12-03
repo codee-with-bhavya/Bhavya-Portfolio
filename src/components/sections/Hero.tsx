@@ -6,7 +6,7 @@ import './Hero.css'
 
 gsap.registerPlugin(useGSAP)
 
-const roles = ['Software Developer', 'CS Student', 'AI & LLM Builder']
+const roles = ['Web Developer', 'CS Student', 'Full Stack Developer']
 
 function useTypewriter(words: string[], ready: boolean) {
   const [text, setText] = useState('')
