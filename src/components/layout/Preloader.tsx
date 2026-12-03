@@ -60,7 +60,7 @@ export default function Preloader({ onDone }: Props) {
             </span>
           ))}
         </div>
-        <div className="pl-role">SOFTWARE DEVELOPER</div>
+        <div className="pl-role">WEB DEVELOPER</div>
         <div className="pl-init">
           INITIALIZING<span className="pl-dots"><i>.</i><i>.</i><i>.</i></span>
         </div>
