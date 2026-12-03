@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './Process.css'
@@ -14,23 +14,77 @@ const steps = [
 
 export default function Process() {
   const root = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) return
+
+  useEffect(() => {
     const ctx = gsap.context(() => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const dots = gsap.utils.toArray<HTMLElement>('.process-dot')
+      const fill = root.current?.querySelector<HTMLElement>('.process-line-fill')
+
+      if (reduce) {
+        gsap.set(dots, { autoAlpha: 1, scale: 1 })
+        if (fill) gsap.set(fill, { scaleX: 1 })
+        gsap.set('.process-head > *, .process-step', { autoAlpha: 1, y: 0, clearProps: 'transform' })
+        return
+      }
+
+      // Initial hidden state (before scroll)
+      gsap.set(dots, { autoAlpha: 0, scale: 0 })
+      if (fill) gsap.set(fill, { scaleX: 0, transformOrigin: 'left center' })
+
       gsap.from('.process-head > *', {
         scrollTrigger: { trigger: root.current, start: 'top 78%' },
-        autoAlpha: 0, y: 24, stagger: 0.1, duration: 0.7, ease: 'power3.out'
+        autoAlpha: 0,
+        y: 24,
+        stagger: 0.1,
+        duration: 0.7,
+        ease: 'power3.out',
       })
-      gsap.from('.process-line', {
-        scrollTrigger: { trigger: '.process-grid', start: 'top 80%' },
-        scaleX: 0, transformOrigin: 'left center', duration: 1, ease: 'power2.out'
-      })
+
       gsap.from('.process-step', {
         scrollTrigger: { trigger: '.process-grid', start: 'top 80%' },
-        autoAlpha: 0, y: 30, stagger: 0.12, duration: 0.65, ease: 'power3.out'
+        autoAlpha: 0,
+        y: 30,
+        stagger: 0.12,
+        duration: 0.65,
+        ease: 'power3.out',
       })
+
+      // Scroll-scrubbed line + dot timeline
+      const lineTrack = root.current?.querySelector<HTMLElement>('.process-line')
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: lineTrack ?? root.current,
+          start: 'top 85%',
+          end: 'top 40%',
+          scrub: 0.5,
+        },
+      })
+
+      // Continuous draw 0% -> 100% over the full timeline
+      if (fill) {
+        tl.to(fill, {
+          scaleX: 1,
+          duration: 1,
+          ease: 'none',
+        }, 0)
+      }
+
+      // Dot reveals at exact proportional positions along the line
+      if (dots[0]) {
+        tl.to(dots[0], { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, 0)
+      }
+      if (dots[1]) {
+        tl.to(dots[1], { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, 0.333)
+      }
+      if (dots[2]) {
+        tl.to(dots[2], { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, 0.666)
+      }
+      if (dots[3]) {
+        tl.to(dots[3], { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, 0.95)
+      }
     }, root)
+
     return () => ctx.revert()
   }, [])
 
@@ -46,15 +100,26 @@ export default function Process() {
         </div>
         <div className="process-grid">
           <div className="process-line" aria-hidden>
-            {steps.map(s => <span key={s.n} className="process-dot" />)}
+            <div className="process-line-fill" />
+            {steps.map((s, i) => (
+              <span
+                key={s.n}
+                className="process-dot"
+                style={{ left: `${(i / (steps.length - 1)) * 100}%` }}
+              />
+            ))}
           </div>
-          {steps.map(s => (
+          {steps.map((s) => (
             <article className="process-step" key={s.n}>
               <div className="step-num">STAGE {s.n}</div>
               <h3>{s.title}</h3>
               <p>{s.desc}</p>
               <div className="step-tags">
-                {s.tags.map(t => <span className="step-tag" key={t}>{t}</span>)}
+                {s.tags.map((t) => (
+                  <span className="step-tag" key={t}>
+                    {t}
+                  </span>
+                ))}
               </div>
             </article>
           ))}

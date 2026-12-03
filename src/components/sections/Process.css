@@ -26,18 +26,26 @@
   left: 0;
   right: 0;
   height: 2px;
+}
+.process-line-fill {
+  position: absolute;
+  inset: 0;
   background: var(--accent);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
 }
 .process-dot {
+  position: absolute;
+  top: 50%;
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--bg);
   border: 2px solid var(--accent);
-  transform: translateY(0);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  will-change: transform, opacity;
 }
 .process-step { padding-top: 8px; }
 .step-num {
