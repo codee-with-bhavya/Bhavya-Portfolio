@@ -28,7 +28,6 @@ export default function Process() {
         return
       }
 
-      // Initial hidden state (before scroll)
       gsap.set(dots, { autoAlpha: 0, scale: 0 })
       if (fill) gsap.set(fill, { scaleX: 0, transformOrigin: 'left center' })
 
@@ -50,7 +49,6 @@ export default function Process() {
         ease: 'power3.out',
       })
 
-      // Scroll-scrubbed line + dot timeline
       const lineTrack = root.current?.querySelector<HTMLElement>('.process-line')
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -61,7 +59,6 @@ export default function Process() {
         },
       })
 
-      // Continuous draw 0% -> 100% over the full timeline
       if (fill) {
         tl.to(fill, {
           scaleX: 1,
@@ -70,7 +67,6 @@ export default function Process() {
         }, 0)
       }
 
-      // Dot reveals at exact proportional positions along the line
       if (dots[0]) {
         tl.to(dots[0], { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, 0)
       }

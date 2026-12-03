@@ -55,7 +55,6 @@ export default function App() {
     gsap.ticker.add(raf)
     gsap.ticker.lagSmoothing(0)
 
-    // Anchor scrolling
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest('a[href^="#"]') as HTMLAnchorElement | null
       if (!a) return

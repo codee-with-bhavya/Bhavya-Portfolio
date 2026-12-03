@@ -44,10 +44,10 @@ export default function Nav({ ready }: { ready: boolean }) {
   }, [])
 
   useEffect(() => {
-    const ids = links.map(l => l.href)
+    const ids = links.map(link => link.href)
     const obs = new IntersectionObserver((entries) => {
       for (const e of entries) {
-        if (e.isIntersecting) setActive('#' + e.target.id)
+        if (e.isIntersecting) setActive(`#${e.target.id}`)
       }
     }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 })
     ids.forEach(id => { const el = document.querySelector(id); if (el) obs.observe(el) })
@@ -86,15 +86,15 @@ export default function Nav({ ready }: { ready: boolean }) {
           BHAVYA<span className="dot">.</span>
         </a>
         <div className="nav-links">
-          {links.map(l => (
+          {links.map(link => (
             <a
-              key={l.href}
-              href={l.href}
-              className={`nav-link ${active === l.href ? 'active' : ''}`}
-              onClick={(e) => handleNavClick(e, l.href)}
+              key={link.href}
+              href={link.href}
+              className={`nav-link ${active === link.href ? 'active' : ''}`}
+              onClick={(e) => handleNavClick(e, link.href)}
             >
               <span className="nav-dot" />
-              {l.label}
+              {link.label}
             </a>
           ))}
         </div>

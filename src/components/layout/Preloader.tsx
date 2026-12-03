@@ -21,9 +21,7 @@ export default function Preloader({ onDone }: Props) {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         defaults: { ease: 'power3.out' },
-        onComplete: () => {
-          onDone()
-        },
+        onComplete: onDone,
       })
       tl.set('.pl-welcome, .pl-name .char, .pl-role, .pl-init', { autoAlpha: 0 })
         .set('.pl-name .char', { yPercent: 120 })
@@ -34,7 +32,7 @@ export default function Preloader({ onDone }: Props) {
         .to('.pl-role', { autoAlpha: 1, y: 0, duration: 0.5 }, '-=0.25')
         .fromTo('.pl-role', { y: 12 }, { y: 0, duration: 0.5 }, '<')
         .to('.pl-init', { autoAlpha: 1, duration: 0.3 }, '-=0.1')
-        .to({}, { duration: 0.9 }) // hold for blinking dots
+        .to({}, { duration: 0.9 })
         .to('.pl-curtain', { yPercent: -100, duration: 0.9, ease: 'power4.inOut', stagger: 0.08 })
         .set(root.current, { display: 'none' })
     }, root)

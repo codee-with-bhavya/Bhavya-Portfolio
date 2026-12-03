@@ -147,7 +147,6 @@ export default function SkillsDeck() {
       const r = stage.getBoundingClientRect()
       const normX = (e.clientX - r.left) / r.width - 0.5
       const normY = (e.clientY - r.top) / r.height - 0.5
-      // Requested visible ranges: rotateY -9..+9, translateX -16..+16, rotateX +12..0, translateY -12..+12
       target.ry = Math.max(-9, Math.min(9, normX * 18))
       target.tx = Math.max(-16, Math.min(16, normX * 32))
       target.rx = Math.max(0, Math.min(12, 6 - normY * 12))
