@@ -59,6 +59,16 @@ function SkillIcon({ icon }: { icon: Skill['icon'] }) {
       return <svg {...c}><path d="M12 6c-2.7 0-4.4 1.3-5 4 1-1.3 2.2-1.8 3.5-1.5.8.2 1.3.8 1.9 1.4 1 1 2.1 2.1 4.6 2.1 2.7 0 4.4-1.3 5-4-1 1.3-2.2 1.8-3.5 1.5-.8-.2-1.3-.8-1.9-1.4C15.6 7.1 14.5 6 12 6ZM7 12c-2.7 0-4.4 1.3-5 4 1-1.3 2.2-1.8 3.5-1.5.8.2 1.3.8 1.9 1.4 1 1 2.1 2.1 4.6 2.1 2.7 0 4.4-1.3 5-4-1 1.3-2.2 1.8-3.5 1.5-.8-.2-1.3-.8-1.9-1.4C10.6 13.1 9.5 12 7 12Z" fill="#06B6D4"/></svg>
     case 'postman':
       return <svg {...c}><circle cx="12" cy="12" r="9" fill="#FF6C37"/><path d="M15.8 8.2 10 14l-.5 2 2-.5 5.8-5.8a1 1 0 0 0 0-1.4l-.1-.1a1 1 0 0 0-1.4 0Z" fill="#fff"/><path d="m10 14 1.5 1.5" stroke="#FF6C37" strokeWidth="1.2" strokeLinecap="round"/></svg>
+    case 'lenis':
+      return <svg {...c}><rect x="3" y="3" width="18" height="18" rx="5" fill="#111"/><path d="M7 8c1.5 0 1.5 1 3 1s1.5-1 3-1 1.5 1 3 1M7 12c1.5 0 1.5 1 3 1s1.5-1 3-1 1.5 1 3 1M7 16c1.5 0 1.5 1 3 1s1.5-1 3-1 1.5 1 3 1" stroke="#fff" strokeWidth="1.7" strokeLinecap="round"/></svg>
+    case 'scrolltrigger':
+      return <svg {...c}><rect x="3" y="3" width="18" height="18" rx="5" fill="#88CE02"/><path d="M12 6v12M8 9l4-3 4 3M8 15l4 3 4-3" stroke="#1a1626" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+    case 'gsapreact':
+      return <svg {...c}><rect x="3" y="3" width="18" height="18" rx="5" fill="#0AE448" opacity=".18"/><circle cx="12" cy="12" r="2.1" fill="#61DAFB"/><ellipse cx="12" cy="12" rx="7.5" ry="3.2" stroke="#61DAFB" strokeWidth="1.2"/><ellipse cx="12" cy="12" rx="7.5" ry="3.2" stroke="#61DAFB" strokeWidth="1.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="7.5" ry="3.2" stroke="#61DAFB" strokeWidth="1.2" transform="rotate(120 12 12)"/></svg>
+    case 'lucide':
+      return <svg {...c} stroke="#EA580C" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 19l4-1 9-9a1.8 1.8 0 0 0-2.5-2.5l-9 9-1 4Z"/><path d="M13.5 6.5l4 4"/><path d="M5 19l3-3"/></svg>
+    case 'npm':
+      return <svg {...c}><rect x="2" y="2" width="20" height="20" rx="4" fill="#CB3837"/><path d="M7 7h10v10h-2V9h-3v8H7V7Z" fill="#fff"/></svg>
     default:
       return <span className="skill-fallback" aria-hidden>{icon}</span>
   }
