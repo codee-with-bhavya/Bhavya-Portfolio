@@ -121,7 +121,7 @@ export default function Hero({ ready }: { ready: boolean }) {
             <a className="hero-reveal" href="https://www.instagram.com/just_bhavya_irl/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
             </a>
-            <a className="hero-reveal" href="mailto:bhavayagoyal07@gmail.com" aria-label="Email">
+            <a className="hero-reveal" href="https://mail.google.com/mail/?view=cm&fs=1&to=bhavayagoyal07@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Email Bhavya">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg>
             </a>
           </div>
