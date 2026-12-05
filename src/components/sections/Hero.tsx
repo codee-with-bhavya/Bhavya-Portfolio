@@ -104,7 +104,7 @@ export default function Hero({ ready }: { ready: boolean }) {
             </span>
           </h1>
           <p className="hero-sub hero-reveal">
-            I build practical software, AI tools, and clean web experiences — from self-hosted systems and local LLM apps to fast, responsive frontends.
+            I build practical software, AI tools, and clean web experiences, from self-hosted systems and local LLM apps to fast, responsive frontends.
           </p>
           <div className="hero-actions">
             <a className="btn btn-primary hero-reveal" href="#projects">View My Work <span aria-hidden>→</span></a>

@@ -48,8 +48,8 @@
 .exp-list { margin-bottom: 18px; display: grid; gap: 7px; }
 .exp-list li { position: relative; padding-left: 14px; font-size: 0.88rem; color: #4a4a4a; line-height: 1.5; }
 .exp-list li::before { content: ''; position: absolute; left: 0; top: 0.58em; width: 6px; height: 1px; background: var(--accent); }
-.exp-tech { display: flex; flex-wrap: wrap; gap: 8px; }
-.exp-tech .chip { background: #f2f0ea; color: #333; border-color: #e4e2dc; }
+.exp-tech { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.exp-tech .chip { background: none; border-color: transparent; color: var(--muted); }
 
 .exp-indicator { display: none; }
 

@@ -1,4 +1,10 @@
 .about { background: var(--bg); }
+
+@media (min-width: 901px) {
+  #about .about-grid {
+    align-items: center;
+  }
+}
 .about-grid {
   display: grid;
   grid-template-columns: minmax(0, 360px) 1fr;

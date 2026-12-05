@@ -274,7 +274,7 @@ export default function About() {
             <strong className="about-name">
               <Words text="BHAVYA GOYAL" />
             </strong>
-            <Words text=". I like turning ideas into practical software — from web apps and backend systems to desktop tools and AI workflows." />
+            <Words text=". I like turning ideas into practical software, from web apps and backend systems to desktop tools and AI workflows." />
           </p>
           <p>
             <Words text="I’m a 2nd-year Computer Science student at" />{' '}
@@ -287,7 +287,7 @@ export default function About() {
             <Words text="Most of my projects explore the space between practical engineering and modern AI: local LLM tools, streaming apps, interactive web experiences, and systems that run lean on real hardware." />
           </p>
           <p>
-            <Words text="I care about the details — resolving async bottlenecks, tuning memory usage, and shaping interfaces that feel fast, clear, and intentional." />
+            <Words text="I care about the details: resolving async bottlenecks, tuning memory usage, and shaping interfaces that feel fast, clear, and intentional." />
           </p>
         </div>
       </div>

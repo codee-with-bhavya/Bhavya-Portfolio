@@ -56,20 +56,23 @@ ul { list-style: none; }
   #experience,
   #soft-skills,
   #contact {
-    min-height: calc(100svh - var(--nav-h));
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding-block: clamp(2rem, 4vh, 3.5rem);
+    padding-top: var(--nav-h);
+    padding-bottom: clamp(1.5rem, 3vh, 2.5rem);
   }
-  #projects {
-    padding-bottom: clamp(3rem, 5vh, 4.75rem);
-  }
-  #experience {
-    padding-top: clamp(2.75rem, 5vh, 4.5rem);
+  /* About: content is centered in the usable area below the fixed navbar
+     (padding-top nav-h, bottom 24px) and the extra 24px keeps #skills
+     completely below the viewport fold. */
+  #about {
+    min-height: calc(100svh + 24px);
+    padding-bottom: 24px;
   }
 }
 .hero.section {
+  min-height: 100svh;
   padding-top: calc(var(--nav-h) + 32px);
   padding-bottom: 72px;
 }

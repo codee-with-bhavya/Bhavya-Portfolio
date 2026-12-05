@@ -2,17 +2,18 @@ import { useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { isSceneJumping } from '@/hooks/useScene'
 import './Journey.css'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const chapters = [
   { n: '01', total: '07', cat: 'EDUCATION', title: 'Computer Science', desc: "I'm studying Computer Science at J.C. Bose University of Science and Technology, building a strong foundation in programming, algorithms, data structures, databases, and software development.", tags: ['J.C. Bose University', 'CS'] },
-  { n: '02', total: '07', cat: 'DEVELOPMENT', title: 'Web Development', desc: 'I started building for the web — learning how clean interfaces, responsive layouts, and solid JavaScript come together to create useful, accessible experiences.', tags: ['HTML', 'CSS', 'JavaScript'] },
+  { n: '02', total: '07', cat: 'DEVELOPMENT', title: 'Web Development', desc: 'I started building for the web, learning how clean interfaces, responsive layouts, and solid JavaScript come together to create useful, accessible experiences.', tags: ['HTML', 'CSS', 'JavaScript'] },
   { n: '03', total: '07', cat: 'BACKEND', title: 'Backend & Systems', desc: 'I moved deeper into backend development with Python and FastAPI, exploring async workflows, HTTP streaming, APIs, and how to make systems reliable and efficient.', tags: ['Python', 'FastAPI', 'APIs'] },
-  { n: '04', total: '07', cat: 'AI', title: 'Local LLM & AI', desc: 'I got fascinated by local-first AI — running models on your own hardware, understanding GGUF/llama.cpp, and building tools where nothing leaves your machine.', tags: ['llama.cpp', 'GGUF', 'Local AI'] },
+  { n: '04', total: '07', cat: 'AI', title: 'Local LLM & AI', desc: 'I got fascinated by local-first AI: running models on your own hardware, understanding GGUF/llama.cpp, and building tools where nothing leaves your machine.', tags: ['llama.cpp', 'GGUF', 'Local AI'] },
   { n: '05', total: '07', cat: 'DESKTOP', title: 'Desktop Applications', desc: 'I built NeuroDesk, a desktop app for running 1300+ AI models offline. It taught me how to combine Go, Electron, and React into a polished, self-contained product.', tags: ['Go', 'Electron', 'React'] },
-  { n: '06', total: '07', cat: 'CREATIVE', title: 'Creative Web Experiments', desc: 'I like pushing the browser with creative projects like Glyph-Face — turning photos into living text portraits that breathe, blink, and follow your cursor.', tags: ['Creative Coding', 'JavaScript', 'Canvas'] },
+  { n: '06', total: '07', cat: 'CREATIVE', title: 'Creative Web Experiments', desc: 'I like pushing the browser with creative projects like Glyph-Face, turning photos into living text portraits that breathe, blink, and follow your cursor.', tags: ['Creative Coding', 'JavaScript', 'Canvas'] },
   { n: '07', total: '07', cat: 'MINDSET', title: 'Always Learning', desc: "Technology never stops evolving, and neither do I. I'm always exploring new tools, refining my craft, and looking for the next interesting problem to solve.", tags: ['Curiosity', 'Growth', 'Craft'] },
 ]
 
@@ -124,7 +125,9 @@ export default function Journey() {
           scrub: 0.6,
           invalidateOnRefresh: true,
           snap: {
-            snapTo: 1 / (total - 1),
+            // Never let Journey's snap hijack a programmatic nav jump that passes over it.
+            snapTo: (value: number) =>
+              isSceneJumping() ? value : Math.round(value * (total - 1)) / (total - 1),
             duration: { min: 0.2, max: 0.5 },
             delay: 0.1,
             ease: 'power2.inOut',
@@ -295,7 +298,7 @@ export default function Journey() {
         <div className="wrap journey-wrap">
           <div className="journey-split">
             <div className="journey-intro">
-              <div className="eyebrow">— THE JOURNEY</div>
+              <div className="eyebrow">The Journey</div>
               <h2 className="section-title">Beyond Code</h2>
               <p className="section-sub">Seven chapters that shape how I think, build, and create.</p>
             </div>

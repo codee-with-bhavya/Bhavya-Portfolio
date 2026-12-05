@@ -43,8 +43,12 @@ export default function App() {
     }
 
     getNavH()
-    window.addEventListener('resize', getNavH)
-    return () => window.removeEventListener('resize', getNavH)
+    const onResize = () => {
+      getNavH()
+      ScrollTrigger.refresh()
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
   }, [])
 
   useEffect(() => {
@@ -85,6 +89,29 @@ export default function App() {
       window.clearTimeout(snapTimer)
     }
 
+    // Sections framed at 100svh already clear the fixed navbar with
+    // padding-top: var(--nav-h), so scroll to their exact top (offset 0).
+    // Other sections (e.g. pinned #journey) still need the nav offset.
+    const FULL_HEIGHT_SECTION_IDS = new Set([
+      'home',
+      'about',
+      'skills',
+      'projects',
+      'experience',
+      'soft-skills',
+      'contact',
+    ])
+
+    const getTargetY = (target: HTMLElement) => {
+      const navH = getNavH()
+      const spacer = target.closest('.pin-spacer') as HTMLElement | null
+      const measureEl = spacer ?? target
+      // padding-top: var(--nav-h) only applies above 900px, so mirror that breakpoint here.
+      const isFramed = FULL_HEIGHT_SECTION_IDS.has(target.id) && window.innerWidth >= 901
+      const offset = isFramed ? 0 : navH
+      return Math.max(0, Math.round(measureEl.getBoundingClientRect().top + window.scrollY - offset))
+    }
+
     const activateJumpIfNear = () => {
       if (!isSceneJumping() || jumpActivated || jumpTargetY === null) return
       if (Math.abs(window.scrollY - jumpTargetY) <= 40) {
@@ -104,16 +131,15 @@ export default function App() {
     }
 
     const scrollToTarget = (target: HTMLElement) => {
-      const navH = getNavH()
-      const targetY = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - navH))
+      clearSnap()
       setSceneJumping(true)
       setPendingSceneTarget(target.id || null)
       preparePendingScene(target.id || null)
+      const targetY = getTargetY(target)
       jumpTargetY = targetY
       jumpActivated = false
-      clearSnap()
       lenis.scrollTo(targetY, {
-        duration: 0.7,
+        duration: 0.9,
         lock: false,
         force: true,
         onComplete: finishJump,
@@ -159,13 +185,12 @@ export default function App() {
         setSceneJumping(false)
         jumpTargetY = null
         jumpActivated = false
-        ScrollTrigger.refresh()
       }
     }
     window.addEventListener('wheel', interruptJump, { passive: true })
     window.addEventListener('touchstart', interruptJump, { passive: true })
 
-    const SNAP_SECTION_IDS = ['#home', '#about', '#skills', '#projects', '#contact']
+    const SNAP_SECTION_IDS = ['#home', '#about', '#skills', '#projects', '#experience', '#soft-skills', '#contact']
 
     const onScrollEnd = () => {
       if (isSceneJumping()) return
@@ -175,7 +200,6 @@ export default function App() {
       snapTimer = window.setTimeout(() => {
         if (isSceneJumping()) return
         if (ScrollTrigger.getAll().some((st) => st.pin && st.isActive)) return
-        const navH = getNavH()
         const scrollY = window.scrollY
         const sections = SNAP_SECTION_IDS
           .map((id) => document.querySelector(id) as HTMLElement | null)
@@ -185,7 +209,7 @@ export default function App() {
         let closest = sections[0]
         let minDist = Infinity
         for (const section of sections) {
-          const top = section.getBoundingClientRect().top + scrollY - navH
+          const top = getTargetY(section)
           const dist = Math.abs(scrollY - top)
           if (dist < minDist) {
             minDist = dist
@@ -193,15 +217,15 @@ export default function App() {
           }
         }
 
-        if (minDist < 8 || minDist > 120) return
+        if (minDist < 2 || minDist > 180) return
         setSceneJumping(true)
         setPendingSceneTarget(closest.id || null)
         preparePendingScene(closest.id || null)
-        const targetY = Math.max(0, Math.round(closest.getBoundingClientRect().top + window.scrollY - navH))
+        const targetY = getTargetY(closest)
         jumpTargetY = targetY
         jumpActivated = false
         lenis.scrollTo(targetY, {
-          duration: 0.7,
+          duration: 0.9,
           lock: false,
           force: true,
           onComplete: finishJump,

@@ -7,9 +7,9 @@ gsap.registerPlugin(ScrollTrigger)
 
 const steps = [
   { n: '01', title: 'Understand', desc: 'I start by understanding the idea, the problem, and what the final experience should achieve.', tags: ['IDEA', 'GOALS', 'REQUIREMENTS'] },
-  { n: '02', title: 'Design', desc: 'I shape the experience before building it — layout, visual hierarchy, interactions, and responsive behavior.', tags: ['UI/UX', 'FIGMA', 'LAYOUT', 'INTERACTION'] },
+  { n: '02', title: 'Design', desc: 'I shape the experience before building it: layout, visual hierarchy, interactions, and responsive behavior.', tags: ['UI/UX', 'FIGMA', 'LAYOUT', 'INTERACTION'] },
   { n: '03', title: 'Build', desc: 'I turn the design into a real product with modern structure, reusable components, and clean, maintainable code.', tags: ['FRONTEND', 'BACKEND', 'CODE'] },
-  { n: '04', title: 'Refine', desc: 'I test, improve, and polish details — performance, animations, and the small touches that make a product feel complete.', tags: ['TESTING', 'PERFORMANCE', 'ANIMATION', 'POLISH'] },
+  { n: '04', title: 'Refine', desc: 'I test, improve, and polish details: performance, animations, and the small touches that make a product feel complete.', tags: ['TESTING', 'PERFORMANCE', 'ANIMATION', 'POLISH'] },
 ]
 
 export default function Process() {
@@ -112,7 +112,7 @@ export default function Process() {
             <div className="eyebrow">My Process</div>
             <h2 className="section-title">How I Build</h2>
           </div>
-          <p className="process-lead">From a simple idea to a polished digital experience — thoughtful development, design, and creative thinking at every stage.</p>
+          <p className="process-lead">From a simple idea to a polished digital experience, with thoughtful development, design, and creative thinking at every stage.</p>
         </div>
         <div className="process-grid">
           <div className="process-line" aria-hidden>

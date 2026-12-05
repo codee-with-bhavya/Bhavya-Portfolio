@@ -23,7 +23,7 @@ export const setSceneJumping = (value: boolean) => {
   if (value) {
     jumpTimer = window.setTimeout(() => {
       jumping = false
-    }, 1600)
+    }, 2500)
   }
 }
 
