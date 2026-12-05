@@ -1,12 +1,12 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useScene } from '@/hooks/useScene'
 import { skills } from '@/data/skillsData'
 import type { Skill } from '@/types'
 import './SkillsDeck.css'
 
-gsap.registerPlugin(useGSAP, ScrollTrigger)
+gsap.registerPlugin(useGSAP)
 
 function SkillIcon({ icon }: { icon: Skill['icon'] }) {
   const c = { width: 32, height: 32, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true as const }
@@ -87,44 +87,27 @@ export default function SkillsDeck() {
   const [active, setActive] = useState(0)
   const activeSkill = skills[active] ?? skills[0]
   const reduceRef = useRef(false)
+  const tiltAttachRef = useRef<(() => void) | null>(null)
+  const tiltDetachRef = useRef<(() => void) | null>(null)
 
+  // Tilt controller: runs the rAF lerp only while attached (i.e. #skills is active).
   useGSAP(() => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    reduceRef.current = reduceMotion
+    reduceRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const el = deck.current
     const stage = stageRef.current
-
-    // Entrance animations (kept lightweight; do not clear deck transform)
-    if (!reduceMotion) {
-      gsap.from('.skills-head > *', {
-        scrollTrigger: { trigger: root.current, start: 'top 78%' },
-        autoAlpha: 0, y: 24, stagger: 0.1, duration: 0.7, ease: 'power3.out',
-      })
-      gsap.fromTo('.skills-deck',
-        { autoAlpha: 0 },
-        { autoAlpha: 1, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.skills-deck', start: 'top 82%' } }
-      )
-      gsap.fromTo('.skill-key',
-        { autoAlpha: 0, y: 24, scale: 0.94 },
-        { autoAlpha: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.025, ease: 'back.out(1.5)', scrollTrigger: { trigger: '.skills-deck', start: 'top 80%' } }
-      )
-    } else {
-      gsap.set('.skills-deck, .skill-key, .skills-head > *', { autoAlpha: 1, clearProps: 'opacity,visibility' })
-    }
-
-    // Force-enabled tilt: direct rAF lerp + inline transform (no matchMedia gating)
     if (!el || !stage) return
 
     let current = { rx: BASE_RX, ry: BASE_RY, tx: 0, ty: 0 }
     let target = { rx: BASE_RX, ry: BASE_RY, tx: 0, ty: 0 }
     let raf = 0
+    let attached = false
 
     const apply = (rx: number, ry: number, tx: number, ty: number) => {
       el.style.transform = `perspective(1200px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${BASE_RZ}deg) translate3d(${tx}px, ${ty}px, 0)`
     }
     // Set resting pose without starting rAF; GSAP entrance animates opacity/y only.
-    el.style.transform = `perspective(1200px) rotateX(${BASE_RX}deg) rotateY(${BASE_RY}deg) rotateZ(${BASE_RZ}deg) translate3d(0px, 0px, 0)`
+    apply(BASE_RX, BASE_RY, 0, 0)
 
     const tick = () => {
       current.rx += (target.rx - current.rx) * 0.12
@@ -163,14 +146,63 @@ export default function SkillsDeck() {
       start()
     }
 
-    stage.addEventListener('pointermove', onMove)
-    stage.addEventListener('pointerleave', onLeave)
-    return () => {
+    const attach = () => {
+      if (attached) return
+      attached = true
+      current = { rx: BASE_RX, ry: BASE_RY, tx: 0, ty: 0 }
+      target = { rx: BASE_RX, ry: BASE_RY, tx: 0, ty: 0 }
+      apply(BASE_RX, BASE_RY, 0, 0)
+      if (sheen.current) sheen.current.style.opacity = '0'
+      stage.addEventListener('pointermove', onMove)
+      stage.addEventListener('pointerleave', onLeave)
+    }
+    const detach = () => {
+      if (!attached) return
+      attached = false
       stage.removeEventListener('pointermove', onMove)
       stage.removeEventListener('pointerleave', onLeave)
       if (raf) cancelAnimationFrame(raf)
+      raf = 0
+      if (sheen.current) sheen.current.style.opacity = '0'
+    }
+
+    tiltAttachRef.current = attach
+    tiltDetachRef.current = detach
+
+    return () => {
+      detach()
+      tiltAttachRef.current = null
+      tiltDetachRef.current = null
     }
   }, { scope: root })
+
+  useScene({
+    ref: root,
+    buildIn: () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+
+      tl.fromTo('.skills-head > *', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1 }, 0)
+        .fromTo('.skills-deck', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 0.1)
+        .fromTo('.skill-key', { autoAlpha: 0, y: 24, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.025, ease: 'back.out(1.5)' }, 0.2)
+
+      return tl
+    },
+    buildOut: () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power2.inOut', duration: 0.35 } })
+
+      tl.to('.skills-head > *', { autoAlpha: 0, y: -14, stagger: 0.05, duration: 0.3 }, 0)
+        .to('.skills-deck', { autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, 0.02)
+        .to('.skill-key', { autoAlpha: 0, y: -18, scale: 0.92, stagger: 0.02 }, 0.02)
+
+      return tl
+    },
+    onActivate: () => {
+      tiltAttachRef.current?.()
+    },
+    onDeactivate: () => {
+      tiltDetachRef.current?.()
+    },
+  })
 
   const animateReadout = () => {
     if (reduceRef.current || !readoutRef.current) return
