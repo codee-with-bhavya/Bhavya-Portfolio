@@ -1,12 +1,13 @@
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { Compass } from 'lucide-react'
 import './SoftSkills.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const items = [
-  { icon: '✦', title: 'Leadership', desc: 'Guiding teams, managing tasks, and driving project completion with shared vision.' },
+  { icon: <Compass size={20} strokeWidth={1.75} aria-hidden />, title: 'Leadership', desc: 'Guiding teams, managing tasks, and driving project completion with shared vision.' },
   { icon: '💬', title: 'Public Speaking', desc: 'Confident stage presence, anchoring summits, and delivering articulate technical ideas.' },
   { icon: '👥', title: 'Team Collaboration', desc: 'Collaborating across fields, building together, and engineering solutions in sync.' },
   { icon: '▣', title: 'Communication', desc: 'Clear, concise, and structured interactions in both business and technical contexts.' },

@@ -26,7 +26,6 @@ export default function About() {
   const tilt = useRef<HTMLDivElement>(null)
   const glare = useRef<HTMLSpanElement>(null)
   const floatsRef = useRef<gsap.core.Tween[]>([])
-  const pulseRef = useRef<gsap.core.Tween | null>(null)
   const hintShownRef = useRef(false)
   const activeRef = useRef(false)
   const reduceRef = useRef(false)
@@ -69,7 +68,6 @@ export default function About() {
           0.2
         )
         .fromTo('.about-name', { '--ul': 0 }, { '--ul': 1, duration: 0.55, ease: 'power2.out' }, 0.85)
-        .fromTo('.sparkle', { scale: 0, autoAlpha: 0, rotation: -20 }, { scale: 1, autoAlpha: 1, rotation: 0, stagger: 0.1, duration: 0.45, ease: 'back.out(2)' }, 0.8)
         .fromTo('.about-chip', { scale: 0, autoAlpha: 0, y: 14 }, { scale: 1, autoAlpha: 1, y: 0, stagger: 0.1, duration: 0.45, ease: 'back.out(2)' }, 0.95)
 
       return tl
@@ -78,7 +76,6 @@ export default function About() {
       const tl = gsap.timeline({ defaults: { ease: 'power2.inOut', duration: 0.35 } })
 
       tl.to('.about-chip', { autoAlpha: 0, y: -10, scale: 0.9, stagger: 0.03 }, 0)
-        .to('.sparkle', { autoAlpha: 0, scale: 0.6, stagger: 0.02 }, 0)
         .to('.about-copy .w', { autoAlpha: 0, y: '-0.35em', stagger: 0.006, duration: 0.3 }, 0.02)
         .to('.about-name', { '--ul': 0, duration: 0.25 }, 0)
         .to('.photo-clip', { autoAlpha: 0, y: -16, scale: 0.85, duration: 0.28 }, 0.04)
@@ -91,20 +88,6 @@ export default function About() {
     onActivate: () => {
       activeRef.current = true
       if (reduceRef.current) return
-
-      if (!pulseRef.current) {
-        pulseRef.current = gsap.to(root.current?.querySelectorAll('.sparkle') ?? [], {
-          scale: 1.45,
-          rotation: 45,
-          duration: 1.1,
-          ease: 'sine.inOut',
-          repeat: -1,
-          yoyo: true,
-          stagger: { each: 0.35 },
-          paused: true,
-        })
-      }
-      pulseRef.current.play()
 
       if (!floatsRef.current.length) {
         const chips = Array.from(root.current?.querySelectorAll<HTMLElement>('.about-chip') ?? [])
@@ -129,7 +112,6 @@ export default function About() {
     },
     onDeactivate: () => {
       activeRef.current = false
-      pulseRef.current?.pause()
       floatsRef.current.forEach((t) => t.pause())
 
       const hint = root.current?.querySelector<HTMLElement>('.about-hint')
@@ -240,11 +222,6 @@ export default function About() {
     <section className="section about" id="about" ref={root}>
       <div className="wrap about-grid">
         <div className="about-photo-wrap">
-          <span className="sparkle sp1" aria-hidden>✦</span>
-          <span className="sparkle sp2" aria-hidden>✦</span>
-          <span className="sparkle sp3" aria-hidden>✦</span>
-          <span className="sparkle sp4" aria-hidden>✦</span>
-
           <div className="about-drop">
             <div className="about-drag" ref={drag}>
               <div className="about-tilt" ref={tilt}>
