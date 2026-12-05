@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+﻿import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -14,6 +14,7 @@ import Journey from './components/sections/Journey'
 import SoftSkills from './components/sections/SoftSkills'
 import Contact from './components/sections/Contact'
 import Footer from './components/layout/Footer'
+import { activatePendingScene, isSceneJumping, preparePendingScene, setPendingSceneTarget, setSceneJumping } from './hooks/useScene'
 import './styles/App.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -34,6 +35,19 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    const getNavH = () => {
+      const nav = document.querySelector('.nav') as HTMLElement | null
+      const h = nav?.getBoundingClientRect().height ?? 76
+      document.documentElement.style.setProperty('--nav-h', `${Math.round(h)}px`)
+      return h
+    }
+
+    getNavH()
+    window.addEventListener('resize', getNavH)
+    return () => window.removeEventListener('resize', getNavH)
+  }, [])
+
+  useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduce) {
       ScrollTrigger.defaults({ markers: false })
@@ -50,29 +64,179 @@ export default function App() {
     lenis.scrollTo(0, { immediate: true })
     lenis.stop()
 
-    lenis.on('scroll', ScrollTrigger.update)
+    const onLenisScroll = () => ScrollTrigger.update()
+
     const raf = (time: number) => { lenis.raf(time * 1000) }
     gsap.ticker.add(raf)
     gsap.ticker.lagSmoothing(0)
+
+    let snapTimer: number | undefined
+    let jumpTargetY: number | null = null
+    let jumpActivated = false
+
+    const getNavH = () => {
+      const nav = document.querySelector('.nav') as HTMLElement | null
+      const h = nav?.getBoundingClientRect().height ?? 76
+      document.documentElement.style.setProperty('--nav-h', `${Math.round(h)}px`)
+      return h
+    }
+
+    const clearSnap = () => {
+      window.clearTimeout(snapTimer)
+    }
+
+    const activateJumpIfNear = () => {
+      if (!isSceneJumping() || jumpActivated || jumpTargetY === null) return
+      if (Math.abs(window.scrollY - jumpTargetY) <= 40) {
+        jumpActivated = true
+        activatePendingScene()
+      }
+    }
+
+    const finishJump = () => {
+      if (!jumpActivated) {
+        activatePendingScene()
+      }
+      setSceneJumping(false)
+      jumpTargetY = null
+      jumpActivated = false
+      ScrollTrigger.refresh()
+    }
+
+    const scrollToTarget = (target: HTMLElement) => {
+      const navH = getNavH()
+      const targetY = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - navH))
+      setSceneJumping(true)
+      setPendingSceneTarget(target.id || null)
+      preparePendingScene(target.id || null)
+      jumpTargetY = targetY
+      jumpActivated = false
+      clearSnap()
+      lenis.scrollTo(targetY, {
+        duration: 0.7,
+        lock: false,
+        force: true,
+        onComplete: finishJump,
+      })
+    }
 
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest('a[href^="#"]') as HTMLAnchorElement | null
       if (!a) return
       const href = a.getAttribute('href')
       if (!href || href === '#') return
-      const el = document.querySelector(href)
+      if (href === '#home') {
+        e.preventDefault()
+        setSceneJumping(true)
+        setPendingSceneTarget('home')
+        preparePendingScene('home')
+        jumpTargetY = 0
+        jumpActivated = false
+        clearSnap()
+        lenis.scrollTo(0, {
+          duration: 0.7,
+          force: true,
+          lock: false,
+          onComplete: finishJump,
+        })
+        return
+      }
+      const el = document.querySelector(href) as HTMLElement | null
       if (!el) return
       e.preventDefault()
-      const navH = (document.querySelector('.nav') as HTMLElement | null)?.getBoundingClientRect().height ?? 76
-      lenis.scrollTo(el as HTMLElement, { offset: -navH })
+      scrollToTarget(el)
     }
     document.addEventListener('click', onClick)
 
+    const interruptJump = () => {
+      clearSnap()
+      if (isSceneJumping()) {
+        if (!jumpActivated) {
+          activatePendingScene()
+        } else {
+          setPendingSceneTarget(null)
+        }
+        setSceneJumping(false)
+        jumpTargetY = null
+        jumpActivated = false
+        ScrollTrigger.refresh()
+      }
+    }
+    window.addEventListener('wheel', interruptJump, { passive: true })
+    window.addEventListener('touchstart', interruptJump, { passive: true })
+
+    const SNAP_SECTION_IDS = ['#home', '#about', '#skills', '#projects', '#contact']
+
+    const onScrollEnd = () => {
+      if (isSceneJumping()) return
+      const pinnedActive = ScrollTrigger.getAll().some((st) => st.pin && st.isActive)
+      if (pinnedActive) return
+      window.clearTimeout(snapTimer)
+      snapTimer = window.setTimeout(() => {
+        if (isSceneJumping()) return
+        if (ScrollTrigger.getAll().some((st) => st.pin && st.isActive)) return
+        const navH = getNavH()
+        const scrollY = window.scrollY
+        const sections = SNAP_SECTION_IDS
+          .map((id) => document.querySelector(id) as HTMLElement | null)
+          .filter((el): el is HTMLElement => Boolean(el))
+        if (!sections.length) return
+
+        let closest = sections[0]
+        let minDist = Infinity
+        for (const section of sections) {
+          const top = section.getBoundingClientRect().top + scrollY - navH
+          const dist = Math.abs(scrollY - top)
+          if (dist < minDist) {
+            minDist = dist
+            closest = section
+          }
+        }
+
+        if (minDist < 8 || minDist > 120) return
+        setSceneJumping(true)
+        setPendingSceneTarget(closest.id || null)
+        preparePendingScene(closest.id || null)
+        const targetY = Math.max(0, Math.round(closest.getBoundingClientRect().top + window.scrollY - navH))
+        jumpTargetY = targetY
+        jumpActivated = false
+        lenis.scrollTo(targetY, {
+          duration: 0.7,
+          lock: false,
+          force: true,
+          onComplete: finishJump,
+        })
+      }, 140)
+    }
+
+    const onLenisScrollWithJump = () => {
+      onLenisScroll()
+      activateJumpIfNear()
+    }
+
+    const lenisEvents = lenis as unknown as {
+      on: (event: 'scroll', cb: () => void) => void
+      off: (event: 'scroll', cb: () => void) => void
+    }
+    const lenisAny = lenis as unknown as {
+      on: (event: string, cb: () => void) => void
+      off: (event: string, cb: () => void) => void
+    }
+    lenisEvents.on('scroll', onLenisScrollWithJump)
+    lenisAny.on('scrollend', onScrollEnd)
+
     return () => {
+      window.clearTimeout(snapTimer)
       document.removeEventListener('click', onClick)
+      window.removeEventListener('wheel', interruptJump)
+      window.removeEventListener('touchstart', interruptJump)
+      lenisEvents.off('scroll', onLenisScrollWithJump)
+      lenisAny.off('scrollend', onScrollEnd)
       gsap.ticker.remove(raf)
       lenis.destroy()
       lenisRef.current = null
+      setSceneJumping(false)
+      setPendingSceneTarget(null)
     }
   }, [])
 

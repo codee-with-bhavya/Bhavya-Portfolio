@@ -1,4 +1,7 @@
-.projects { background: var(--bg); padding-bottom: 5.5rem; }
+.projects { background: var(--bg); }
+@media (max-width: 900px) {
+  .projects { padding-bottom: 3.5rem; }
+}
 .projects-head { margin-bottom: 36px; }
 
 .projects-grid {

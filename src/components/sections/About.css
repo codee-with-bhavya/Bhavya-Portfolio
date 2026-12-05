@@ -9,6 +9,15 @@
   position: relative;
   padding: 20px;
 }
+
+/* Nested wrappers so GSAP entrance, drag and tilt never fight over one transform. */
+.about-drag { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.about-tilt { transform-style: preserve-3d; will-change: transform; }
+@media (hover: hover) and (pointer: fine) {
+  .about-drag { cursor: grab; }
+  .about-drag.is-dragging { cursor: grabbing; }
+}
+
 .about-photo {
   position: relative;
   background: #fff;
@@ -22,6 +31,17 @@
   aspect-ratio: 4 / 4.6;
   object-fit: cover;
   filter: saturate(0.95) contrast(1.02);
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.about-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.75), transparent 55%);
+  mix-blend-mode: soft-light;
 }
 .photo-clip {
   position: absolute;
@@ -29,7 +49,7 @@
   left: 50%;
   width: 72px;
   height: 28px;
-  transform: translateX(-50%);
+  margin-left: -36px;
   background: linear-gradient(180deg, #d9d4cb, #b8b1a5);
   border-radius: 3px;
   box-shadow: 0 4px 10px rgba(26,22,38,0.12);
@@ -54,7 +74,43 @@
 .sp3 { bottom: 30px; left: 0; font-size: 1.1rem; }
 .sp4 { bottom: 0; right: 60px; font-size: 0.9rem; color: var(--ink-soft); }
 
+/* Floating tech chips */
+.about-chip {
+  position: absolute;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 18px -10px rgba(26,22,38,0.35);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+  pointer-events: none;
+  z-index: 3;
+}
+.chip-0 { top: 8%; left: -24px; }
+.chip-1 { top: 40%; right: -34px; }
+.chip-2 { bottom: 20%; left: -30px; }
+.chip-3 { bottom: 3%; right: -16px; }
+
+/* Hint is revealed by GSAP on fine pointers only. */
+.about-hint {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  transform: translateX(-50%);
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .about-copy { max-width: 640px; }
+.w { display: inline-block; }
 .about-hello {
   font-family: var(--font-display);
   font-size: clamp(1.85rem, 3.2vw, 2.5rem);
@@ -69,6 +125,22 @@
   margin-bottom: 14px;
 }
 .about-lead strong { color: var(--accent); }
+.about-name {
+  position: relative;
+  display: inline-block;
+  --ul: 0;
+}
+.about-name::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(var(--ul));
+}
 .about-copy p {
   color: var(--ink-soft);
   line-height: 1.75;
@@ -80,4 +152,11 @@
 @media (max-width: 960px) {
   .about-grid { grid-template-columns: 1fr; gap: 48px; }
   .about-photo-wrap { max-width: 420px; margin-inline: auto; width: 100%; }
+  .chip-0 { left: -6px; }
+  .chip-1 { right: -6px; }
+  .chip-2 { left: -6px; }
+  .chip-3 { right: -6px; }
+}
+@media (max-width: 480px) {
+  .about-chip { font-size: 0.68rem; padding: 5px 10px; }
 }

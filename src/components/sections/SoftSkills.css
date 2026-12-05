@@ -34,13 +34,6 @@
 .soft-card p { color: var(--ink-soft); font-size: 0.88rem; line-height: 1.7; }
 
 @media (min-width: 901px) {
-  #soft-skills {
-    min-height: calc(100svh - var(--nav-h));
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    padding: 3rem 0 2.5rem;
-  }
   #soft-skills .soft-head { margin-bottom: 1.75rem; }
   #soft-skills .soft-head .pill-badge { margin-bottom: 14px; }
   #soft-skills .soft-head .section-sub { margin-top: 10px; }

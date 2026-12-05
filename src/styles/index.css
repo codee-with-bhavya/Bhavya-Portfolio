@@ -49,17 +49,24 @@ ul { list-style: none; }
   position: relative;
   padding: 4.5rem 0;
 }
-.section[id] {
-  scroll-margin-top: var(--nav-h);
-}
 @media (min-width: 901px) {
-  #about, #skills, #projects, #contact {
+  #about,
+  #skills,
+  #projects,
+  #experience,
+  #soft-skills,
+  #contact {
     min-height: calc(100svh - var(--nav-h));
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-    padding-top: 1.5rem;
-    padding-bottom: 1.5rem;
+    justify-content: center;
+    padding-block: clamp(2rem, 4vh, 3.5rem);
+  }
+  #projects {
+    padding-bottom: clamp(3rem, 5vh, 4.75rem);
+  }
+  #experience {
+    padding-top: clamp(2.75rem, 5vh, 4.5rem);
   }
 }
 .hero.section {
