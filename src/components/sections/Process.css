@@ -51,18 +51,19 @@
 .process-step { padding-top: 8px; position: relative; }
 .step-dot { display: none; }
 .step-num {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.22em;
   color: var(--accent);
   margin-bottom: 18px;
+  text-transform: uppercase;
 }
 .process-step h3 {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.7rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   margin-bottom: 14px;
 }
 .process-step p {
@@ -73,7 +74,7 @@
 }
 .step-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .step-tag {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.1em;

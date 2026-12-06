@@ -15,30 +15,35 @@
 .hero-eyebrow { margin-bottom: 24px; }
 .hero-title {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(2.6rem, 6vw, 5.2rem);
-  line-height: 0.96;
-  letter-spacing: -0.045em;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 5.8vw, 4.8rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
   margin-bottom: 28px;
 }
 .hero-line { display: block; }
 .hero-role {
   display: block;
-  margin-top: 8px;
-  font-size: 0.52em;
-  letter-spacing: -0.03em;
+  margin-top: 10px;
+  font-family: var(--font-accent);
+  font-size: clamp(2rem, 4.8vw, 3.5rem);
+  font-weight: 400;
+  letter-spacing: 0;
   line-height: 1.1;
   min-height: 1.2em;
-  color: var(--ink);
+  color: var(--accent);
+  text-transform: none;
+  transform: rotate(-2.5deg);
+  transform-origin: left bottom;
 }
 .typed { vertical-align: middle; }
 .caret {
   display: inline-block;
-  width: 0.45em;
-  height: 0.92em;
+  width: 0.12em;
+  height: 0.9em;
   background: var(--accent);
-  margin-left: 4px;
-  vertical-align: -0.1em;
+  margin-left: 6px;
+  vertical-align: -0.08em;
   animation: caretBlink 1s steps(1) infinite;
 }
 @keyframes caretBlink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
@@ -94,7 +99,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 4px 12px;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.2em;
@@ -139,7 +144,7 @@
 .hero-side {
   position: absolute;
   top: 50%;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.28em;
@@ -186,6 +191,6 @@
   .hero-eyebrow::before { display: none; }
 }
 @media (max-width: 600px) {
-  .hero-title { font-size: clamp(2.4rem, 11vw, 3.4rem); }
-  .hero-role { font-size: 0.56em; }
+  .hero-title { font-size: clamp(2.2rem, 10.5vw, 3.4rem); }
+  .hero-role { font-size: clamp(1.8rem, 8vw, 2.6rem); transform-origin: center bottom; }
 }

@@ -24,11 +24,11 @@
   margin-bottom: 18px;
 }
 .soft-card h3 {
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-transform: none;
   margin-bottom: 10px;
 }
 .soft-card p { color: var(--ink-soft); font-size: 0.88rem; line-height: 1.7; }

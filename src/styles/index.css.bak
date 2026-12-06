@@ -1,0 +1,183 @@
+:root {
+  --bg: #f5f1e9;
+  --bg-deep: #efe9de;
+  --card: #ffffff;
+  --ink: #1a1626;
+  --ink-soft: #4b4657;
+  --muted: #7a7585;
+  --line: rgba(26, 22, 38, 0.12);
+  --accent: #c2571c;
+  --accent-soft: rgba(194, 87, 28, 0.12);
+  --shadow: 0 12px 40px rgba(26, 22, 38, 0.08);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --nav-h: 76px;
+  --font-display: 'Archivo Black', Impact, 'Arial Black', sans-serif;
+  --font-body: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-accent: 'Caveat Brush', 'Comic Sans MS', cursive;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: auto; font-synthesis: none; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+input, textarea { font: inherit; color: inherit; background: transparent; border: none; outline: none; }
+ul { list-style: none; }
+
+h1, h2, h3, .section-title, .nav-logo { font-family: var(--font-display); font-weight: 400; }
+
+::selection { background: var(--accent-soft); color: var(--ink); }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: rgba(26,22,38,0.22); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(26,22,38,0.35); }
+
+.wrap {
+  width: min(1000px, calc(100% - 48px));
+  margin-inline: auto;
+}
+.hero .wrap {
+  width: min(1200px, calc(100% - 48px));
+}
+.section {
+  position: relative;
+  padding: 4.5rem 0;
+}
+@media (min-width: 901px) {
+  #about,
+  #skills,
+  #projects,
+  #experience,
+  #soft-skills,
+  #contact {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: var(--nav-h);
+    padding-bottom: clamp(1.5rem, 3vh, 2.5rem);
+  }
+  /* About: content is centered in the usable area below the fixed navbar
+     (padding-top nav-h, bottom 24px) and the extra 24px keeps #skills
+     completely below the viewport fold. */
+  #about {
+    min-height: calc(100svh + 24px);
+    padding-bottom: 24px;
+  }
+}
+.hero.section {
+  min-height: 100svh;
+  padding-top: calc(var(--nav-h) + 32px);
+  padding-bottom: 72px;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background: var(--accent);
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.1vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.section-sub {
+  margin-top: 14px;
+  max-width: 540px;
+  color: var(--ink-soft);
+  line-height: 1.65;
+  font-size: 0.92rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: transform .25s ease, box-shadow .25s ease, background .25s ease, color .25s ease, border-color .25s ease;
+  white-space: nowrap;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+.btn-primary {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(26,22,38,0.2);
+}
+.btn-primary:hover { background: #2a2440; }
+.btn-outline {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: transparent;
+}
+.btn-outline:hover { border-color: var(--ink); background: rgba(26,22,38,0.03); }
+
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: rgba(255,255,255,0.5);
+}
+
+@media (max-width: 900px) {
+  .section:not(.hero) { padding: 3.5rem 0; }
+  .wrap { width: min(1000px, calc(100% - 32px)); }
+  .hero .wrap { width: min(1200px, calc(100% - 32px)); }
+}
+@media (max-width: 600px) {
+  .section:not(.hero) { padding: 3rem 0; }
+  .wrap { width: min(1000px, calc(100% - 24px)); }
+  .hero .wrap { width: min(1200px, calc(100% - 24px)); }
+}
+/* Hidden until GSAP entrance runs */
+.hero-reveal {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

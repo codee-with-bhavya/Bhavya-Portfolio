@@ -48,6 +48,10 @@ export default function App() {
       ScrollTrigger.refresh()
     }
     window.addEventListener('resize', onResize)
+    void document.fonts.ready.then(() => {
+      getNavH()
+      ScrollTrigger.refresh()
+    })
     return () => window.removeEventListener('resize', onResize)
   }, [])
 

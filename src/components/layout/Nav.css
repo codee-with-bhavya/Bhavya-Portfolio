@@ -22,9 +22,9 @@
 }
 .nav-logo {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 400;
   font-size: 1.5rem;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 .nav-logo .dot { color: var(--accent); }
@@ -38,7 +38,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 0.85rem;
   font-weight: 500;
   color: var(--ink-soft);
@@ -58,7 +58,7 @@
   padding: 10px 22px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 600;
   transition: all .25s ease;
