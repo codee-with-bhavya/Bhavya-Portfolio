@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useScene } from '@/hooks/useScene'
 import './Process.css'
 
-gsap.registerPlugin(ScrollTrigger)
+gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const steps = [
   { n: '01', title: 'Understand', desc: 'I start by understanding the idea, the problem, and what the final experience should achieve.', tags: ['IDEA', 'GOALS', 'REQUIREMENTS'] },
@@ -15,94 +17,96 @@ const steps = [
 export default function Process() {
   const root = useRef<HTMLElement>(null)
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const lineDots = gsap.utils.toArray<HTMLElement>('.process-dot')
-      const stepDots = gsap.utils.toArray<HTMLElement>('.step-dot')
-      const fill = root.current?.querySelector<HTMLElement>('.process-line-fill')
+  // Scrubbed connecting line — kept independent from the scene in/out timelines
+  // so progress scrubbing continues to work smoothly through #process.
+  useGSAP(() => {
+    const rootEl = root.current
+    if (!rootEl) return
 
-      if (reduce) {
-        gsap.set([...lineDots, ...stepDots], { autoAlpha: 1, scale: 1 })
-        if (fill) gsap.set(fill, { scaleX: 1, scaleY: 1 })
-        gsap.set('.process-head > *, .process-step', { autoAlpha: 1, y: 0, clearProps: 'transform' })
-        return
+    const grid = rootEl.querySelector<HTMLElement>('.process-grid') ?? rootEl
+    const lineDots = gsap.utils.toArray<HTMLElement>('.process-dot', rootEl)
+    const stepDots = gsap.utils.toArray<HTMLElement>('.step-dot', rootEl)
+    const fill = rootEl.querySelector<HTMLElement>('.process-line-fill')
+
+    const mm = gsap.matchMedia()
+
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      gsap.set([...lineDots, ...stepDots], { autoAlpha: 1, scale: 1 })
+      if (fill) gsap.set(fill, { scaleX: 1, scaleY: 1 })
+    })
+
+    mm.add('(prefers-reduced-motion: no-preference) and (max-width: 768px)', () => {
+      gsap.set(stepDots, { autoAlpha: 0, scale: 0 })
+      gsap.set(lineDots, { autoAlpha: 0, scale: 0 })
+      if (fill) gsap.set(fill, { scaleX: 1, scaleY: 0, transformOrigin: 'top center' })
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: grid,
+          start: 'top 75%',
+          end: 'bottom 70%',
+          scrub: 0.5,
+        },
+      })
+
+      if (fill) {
+        tl.to(fill, { scaleY: 1, duration: 1, ease: 'none' }, 0)
       }
 
-      gsap.from('.process-head > *', {
-        scrollTrigger: { trigger: root.current, start: 'top 78%' },
-        autoAlpha: 0,
-        y: 24,
-        stagger: 0.1,
-        duration: 0.7,
-        ease: 'power3.out',
+      const positions = [0, 0.333, 0.666, 0.95]
+      stepDots.forEach((dot, i) => {
+        tl.to(dot, { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, positions[i] ?? 0)
+      })
+    })
+
+    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 769px)', () => {
+      gsap.set(lineDots, { autoAlpha: 0, scale: 0 })
+      gsap.set(stepDots, { autoAlpha: 1, scale: 1, clearProps: 'opacity,visibility,transform' })
+      if (fill) gsap.set(fill, { scaleX: 0, scaleY: 1, transformOrigin: 'left center' })
+
+      const lineTrack = rootEl.querySelector<HTMLElement>('.process-line')
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: lineTrack ?? rootEl,
+          start: 'top 85%',
+          end: 'top 40%',
+          scrub: 0.5,
+        },
       })
 
-      gsap.from('.process-step', {
-        scrollTrigger: { trigger: '.process-grid', start: 'top 80%' },
-        autoAlpha: 0,
-        y: 30,
-        stagger: 0.12,
-        duration: 0.65,
-        ease: 'power3.out',
+      if (fill) {
+        tl.to(fill, { scaleX: 1, duration: 1, ease: 'none' }, 0)
+      }
+
+      const positions = [0, 0.333, 0.666, 0.95]
+      lineDots.forEach((dot, i) => {
+        tl.to(dot, { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, positions[i] ?? 0)
       })
+    })
 
-      const mm = gsap.matchMedia()
+    return () => mm.revert()
+  }, { scope: root })
 
-      mm.add('(max-width: 768px)', () => {
-        gsap.set(stepDots, { autoAlpha: 0, scale: 0 })
-        gsap.set(lineDots, { autoAlpha: 0, scale: 0 })
-        if (fill) gsap.set(fill, { scaleX: 1, scaleY: 0, transformOrigin: 'top center' })
+  useScene({
+    ref: root,
+    start: 'top 78%',
+    buildIn: () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
 
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.process-grid',
-            start: 'top 75%',
-            end: 'bottom 70%',
-            scrub: 0.5,
-          },
-        })
+      tl.fromTo('.process-head > *', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1 }, 0)
+        .fromTo('.process-step', { autoAlpha: 0, y: 30, scale: 0.96 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.65, stagger: 0.12 }, 0.1)
 
-        if (fill) {
-          tl.to(fill, { scaleY: 1, duration: 1, ease: 'none' }, 0)
-        }
+      return tl
+    },
+    buildOut: () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power2.inOut', duration: 0.35 } })
 
-        const positions = [0, 0.333, 0.666, 0.95]
-        stepDots.forEach((dot, i) => {
-          tl.to(dot, { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, positions[i] ?? 0)
-        })
-      })
+      tl.to('.process-head > *', { autoAlpha: 0, y: -14, stagger: 0.05, duration: 0.3 }, 0)
+        .to('.process-step', { autoAlpha: 0, y: -18, scale: 0.96, stagger: 0.06 }, 0.02)
 
-      mm.add('(min-width: 769px)', () => {
-        gsap.set(lineDots, { autoAlpha: 0, scale: 0 })
-        gsap.set(stepDots, { autoAlpha: 1, scale: 1, clearProps: 'opacity,visibility,transform' })
-        if (fill) gsap.set(fill, { scaleX: 0, scaleY: 1, transformOrigin: 'left center' })
-
-        const lineTrack = root.current?.querySelector<HTMLElement>('.process-line')
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: lineTrack ?? root.current,
-            start: 'top 85%',
-            end: 'top 40%',
-            scrub: 0.5,
-          },
-        })
-
-        if (fill) {
-          tl.to(fill, { scaleX: 1, duration: 1, ease: 'none' }, 0)
-        }
-
-        const positions = [0, 0.333, 0.666, 0.95]
-        lineDots.forEach((dot, i) => {
-          tl.to(dot, { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'back.out(1.7)' }, positions[i] ?? 0)
-        })
-      })
-
-      return () => mm.revert()
-    }, root)
-
-    return () => ctx.revert()
-  }, [])
+      return tl
+    },
+  })
 
   return (
     <section className="section process" id="process" ref={root}>
