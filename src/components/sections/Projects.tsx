@@ -1,31 +1,34 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useScene } from '@/hooks/useScene'
 import { projects } from '@/data/projectsData'
 import './Projects.css'
-
-gsap.registerPlugin(ScrollTrigger)
 
 export default function Projects() {
   const root = useRef<HTMLElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
 
-  useLayoutEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) return
-    const ctx = gsap.context(() => {
-      gsap.from('.projects-head > *', {
-        scrollTrigger: { trigger: root.current, start: 'top 78%' },
-        autoAlpha: 0, y: 24, stagger: 0.1, duration: 0.7, ease: 'power3.out'
-      })
-      gsap.from('.project-card', {
-        scrollTrigger: { trigger: '.projects-grid', start: 'top 80%' },
-        autoAlpha: 0, y: 40, stagger: 0.14, duration: 0.75, ease: 'power3.out'
-      })
-    }, root)
-    return () => ctx.revert()
-  }, [])
+  useScene({
+    ref: root,
+    start: 'top 78%',
+    buildIn: () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+
+      tl.fromTo('.projects-head > *', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1, clearProps: 'transform' }, 0)
+        .fromTo('.project-card', { autoAlpha: 0, y: 40, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.75, stagger: 0.14, clearProps: 'transform' }, 0.1)
+
+      return tl
+    },
+    buildOut: () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power2.inOut', duration: 0.35 } })
+
+      tl.to('.projects-head > *', { autoAlpha: 0, y: -14, stagger: 0.05, duration: 0.3 }, 0)
+        .to('.project-card', { autoAlpha: 0, y: -20, scale: 0.96, stagger: 0.08 }, 0.02)
+
+      return tl
+    },
+  })
 
   const handleScroll = () => {
     const el = trackRef.current
