@@ -1,29 +1,32 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useScene } from '@/hooks/useScene'
 import './Contact.css'
-
-gsap.registerPlugin(ScrollTrigger)
 
 export default function Contact() {
   const root = useRef<HTMLElement>(null)
   const [msg, setMsg] = useState('')
 
-  useLayoutEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) return
-    const ctx = gsap.context(() => {
-      gsap.from('.contact-left > *', {
-        scrollTrigger: { trigger: root.current, start: 'top 78%' },
-        autoAlpha: 0, y: 24, stagger: 0.1, duration: 0.7, ease: 'power3.out'
-      })
-      gsap.from('.contact-form', {
-        scrollTrigger: { trigger: '.contact-form', start: 'top 80%' },
-        autoAlpha: 0, y: 30, duration: 0.8, ease: 'power3.out'
-      })
-    }, root)
-    return () => ctx.revert()
-  }, [])
+  useScene({
+    ref: root,
+    start: 'top 78%',
+    buildIn: () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+
+      tl.fromTo('.contact-left > *', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1, clearProps: 'transform' }, 0)
+        .fromTo('.contact-form', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.8, clearProps: 'transform' }, 0.12)
+
+      return tl
+    },
+    buildOut: () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power2.inOut', duration: 0.35 } })
+
+      tl.to('.contact-left > *', { autoAlpha: 0, y: -14, stagger: 0.05, duration: 0.3 }, 0)
+        .to('.contact-form', { autoAlpha: 0, y: -18 }, 0.04)
+
+      return tl
+    },
+  })
 
   return (
     <section className="section contact" id="contact" ref={root}>

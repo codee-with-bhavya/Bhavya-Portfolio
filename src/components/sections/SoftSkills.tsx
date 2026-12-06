@@ -1,10 +1,8 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useRef } from 'react'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Compass } from 'lucide-react'
+import { useScene } from '@/hooks/useScene'
 import './SoftSkills.css'
-
-gsap.registerPlugin(ScrollTrigger)
 
 const items = [
   { icon: <Compass size={20} strokeWidth={1.75} aria-hidden />, title: 'Leadership', desc: 'Guiding teams, managing tasks, and driving project completion with shared vision.' },
@@ -19,21 +17,27 @@ const items = [
 
 export default function SoftSkills() {
   const root = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) return
-    const ctx = gsap.context(() => {
-      gsap.from('.soft-head > *', {
-        scrollTrigger: { trigger: root.current, start: 'top 78%' },
-        autoAlpha: 0, y: 24, stagger: 0.1, duration: 0.7, ease: 'power3.out'
-      })
-      gsap.from('.soft-card', {
-        scrollTrigger: { trigger: '.soft-grid', start: 'top 80%' },
-        autoAlpha: 0, y: 28, stagger: 0.06, duration: 0.55, ease: 'power3.out'
-      })
-    }, root)
-    return () => ctx.revert()
-  }, [])
+
+  useScene({
+    ref: root,
+    start: 'top 78%',
+    buildIn: () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+
+      tl.fromTo('.soft-head > *', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1, clearProps: 'transform' }, 0)
+        .fromTo('.soft-card', { autoAlpha: 0, y: 28, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.06, clearProps: 'transform' }, 0.1)
+
+      return tl
+    },
+    buildOut: () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power2.inOut', duration: 0.35 } })
+
+      tl.to('.soft-head > *', { autoAlpha: 0, y: -14, stagger: 0.05, duration: 0.3 }, 0)
+        .to('.soft-card', { autoAlpha: 0, y: -18, scale: 0.96, stagger: 0.04 }, 0.02)
+
+      return tl
+    },
+  })
 
   return (
     <section className="section soft" id="soft-skills" ref={root}>

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { isSceneJumping } from '@/hooks/useScene'
+import { isSceneJumping, useScene } from '@/hooks/useScene'
 import './Journey.css'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
@@ -26,11 +26,34 @@ export default function Journey() {
   const stageRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
 
+  useScene({
+    ref: root,
+    start: 'top 78%',
+    buildIn: () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+
+      tl.fromTo('.journey-intro > *', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08, clearProps: 'transform' }, 0)
+        .fromTo('.journey-stage', { autoAlpha: 0, y: 24, scale: 0.985 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.8, clearProps: 'transform' }, 0.08)
+        .fromTo('.journey-progress', { autoAlpha: 0, x: 16 }, { autoAlpha: 1, x: 0, duration: 0.6, clearProps: 'transform' }, 0.16)
+
+      return tl
+    },
+    buildOut: () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power2.inOut', duration: 0.35 } })
+
+      tl.to('.journey-intro > *', { autoAlpha: 0, y: -14, stagger: 0.04, duration: 0.3 }, 0)
+        .to('.journey-stage', { autoAlpha: 0, y: -18, scale: 0.985 }, 0.02)
+        .to('.journey-progress', { autoAlpha: 0, x: 10, duration: 0.3 }, 0.02)
+
+      return tl
+    },
+  })
+
   useGSAP(() => {
     const mm = gsap.matchMedia()
 
     mm.add('(prefers-reduced-motion: reduce)', () => {
-      gsap.set('.journey-intro > *, .journey-card, .journey-progress', { clearProps: 'all' })
+      gsap.set('.journey-card', { clearProps: 'all' })
       setActive(0)
     })
 
@@ -102,15 +125,6 @@ export default function Journey() {
       }
 
       render(0)
-
-      gsap.from('.journey-intro > *', {
-        autoAlpha: 0,
-        y: 20,
-        stagger: 0.08,
-        duration: 0.6,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: root.current, start: 'top 80%' },
-      })
 
       gsap.to(state, {
         p: total - 1,
@@ -267,15 +281,6 @@ export default function Journey() {
       stage?.addEventListener('pointermove', onPointerMove)
       stage?.addEventListener('pointerup', onPointerUp)
       stage?.addEventListener('pointercancel', onPointerUp)
-
-      gsap.from('.journey-intro > *', {
-        autoAlpha: 0,
-        y: 20,
-        stagger: 0.08,
-        duration: 0.6,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: root.current, start: 'top 82%' },
-      })
 
       return () => {
         stopAuto()
