@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useScene } from '@/hooks/useScene'
 import './Experience.css'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
@@ -29,28 +30,39 @@ export default function Experience() {
   const trackRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
 
+  // Scrubbed wave — kept independent from scene in/out so it continues scrubbing smoothly.
   useGSAP(() => {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.exp-head > *', {
-        scrollTrigger: { trigger: root.current, start: 'top 78%' },
-        autoAlpha: 0, y: 24, stagger: 0.1, duration: 0.7, ease: 'power3.out'
-      })
-      gsap.from('.exp-card', {
-        scrollTrigger: { trigger: '.exp-grid', start: 'top 80%' },
-        autoAlpha: 0, y: 30, stagger: 0.1, duration: 0.65, ease: 'power3.out'
-      })
       gsap.to('.exp-wave-path', {
         xPercent: -8,
         ease: 'none',
         scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'top 20%', scrub: true }
       })
     })
-    mm.add('(prefers-reduced-motion: reduce)', () => {
-      gsap.set('.exp-head > *, .exp-card', { autoAlpha: 1, clearProps: 'transform' })
-    })
     return () => mm.revert()
   }, { scope: root })
+
+  useScene({
+    ref: root,
+    start: 'top 78%',
+    buildIn: () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+
+      tl.fromTo('.exp-head > *', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1, clearProps: 'transform' }, 0)
+        .fromTo('.exp-card', { autoAlpha: 0, y: 30, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.65, stagger: 0.1, clearProps: 'transform' }, 0.1)
+
+      return tl
+    },
+    buildOut: () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power2.inOut', duration: 0.35 } })
+
+      tl.to('.exp-head > *', { autoAlpha: 0, y: -14, stagger: 0.05, duration: 0.3 }, 0)
+        .to('.exp-card', { autoAlpha: 0, y: -18, scale: 0.96, stagger: 0.06 }, 0.02)
+
+      return tl
+    },
+  })
 
   const handleScroll = () => {
     const el = trackRef.current
